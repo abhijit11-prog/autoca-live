@@ -729,7 +729,9 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     init_db()
-    host = os.environ.get("AUTOCA_HOST", "127.0.0.1")
-    port = int(os.environ.get("AUTOCA_PORT", "8765"))
+    host = os.environ.get("AUTOCA_HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT") or os.environ.get("AUTOCA_PORT") or "8765")
+    if (os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_URL")) and "AUTOCA_SECURE_COOKIE" not in os.environ:
+        globals()["SECURE_COOKIE"] = True
     print(f"AutoCA available at http://{host}:{port}", flush=True)
     ThreadingHTTPServer((host, port), Handler).serve_forever()
