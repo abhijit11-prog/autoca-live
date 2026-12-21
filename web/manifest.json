@@ -1,0 +1,8 @@
+{
+  "name": "AutoCA",
+  "short_name": "AutoCA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a73e8"
+}

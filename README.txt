@@ -1,0 +1,22 @@
+AutoCA corrected project
+
+Folder layout after extraction:
+  autoca.py
+  web/index.html
+  README.txt
+
+Install dependencies:
+  python -m pip install easyocr pillow numpy pymupdf openpyxl
+
+Run from the extracted project folder:
+  python autoca.py
+
+Open in browser:
+  http://127.0.0.1:8765
+
+Important:
+- EasyOCR may download model weights on first use. The first OCR run can take time.
+- Use a clear, straight, well-lit image with the entire invoice visible.
+- The OCR parser is heuristic: it cannot guarantee every supplier's invoice layout.
+- Verify all extracted fields against the original invoice before saving.
+- This is a local review-only prototype, not GST filing software.

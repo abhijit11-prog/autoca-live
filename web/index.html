@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoCA | Financial Reconciliation</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#16243a;background:#f5f7fb}*{box-sizing:border-box}body{margin:0}header{background:#102c50;color:#fff;padding:18px max(4%,20px);display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}header strong{font-size:24px}header small{display:block;font-size:12px;color:#bad8f0;margin-top:3px}main{max-width:1180px;margin:28px auto;padding:0 16px}.panel{background:#fff;border:1px solid #e2e8f2;border-radius:14px;padding:22px;margin-bottom:20px;box-shadow:0 6px 20px #152d4d0b}h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 16px}p{line-height:1.6;color:#52627a}.muted{color:#60728b;font-size:13px}.alert{background:#fff4da;border-left:4px solid #e9a428;padding:12px 16px;border-radius:6px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}.metric{border:1px solid #e1e8f2;border-radius:12px;padding:18px}.metric b{font-size:31px;display:block;margin-top:5px;color:#1c5a98}.metric span{font-size:13px;color:#60728b}label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border-radius:9px;border:1px solid #c9d6e6;margin-bottom:12px;background:#fff;color:#14243e}input[type=file]{padding:8px}button,.button{border:0;background:#1463a8;color:#fff;padding:11px 16px;border-radius:9px;cursor:pointer;font-weight:650;text-decoration:none;display:inline-block}button:hover,.button:hover{background:#0e4c84}button.secondary{background:#e6eff9;color:#194d7c}button.danger{background:#a82525}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8cb9e4;outline-offset:2px}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:180px}.row button{flex:0 0 auto}.hidden{display:none!important}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:730px;font-size:13px}th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #e7edf5}th{background:#f4f7fc;color:#50627c}td{vertical-align:top}.pill{display:inline-block;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:700;background:#e8eff6;color:#22496c}.matched{background:#daf6e7;color:#166b42}.review,.partially_paid{background:#fff0ce;color:#77520f}.mismatch,.duplicate{background:#fde5e5;color:#a52c2c}.small{font-size:12px}#notice{margin:12px 0;font-weight:600;white-space:pre-wrap}nav button{background:transparent;border:1px solid #aec7e0;color:white;padding:8px 12px}.help{font-size:12px;color:#65758e}.sectionhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}hr{border:0;border-top:1px solid #e6edf5;margin:20px 0}.ocr-status{font-size:12px;color:#52627a;margin:0 0 12px}@media(max-width:600px){main{margin:12px auto}.panel{padding:15px}}
+</style></head><body>
+<header><div><strong>AutoCA</strong><small>Invoice • Payment • Ledger Reconciliation</small></div><nav><button id="logout" class="hidden">Log out</button></nav></header>
+<main><section class="panel" id="auth"><h1>Welcome to AutoCA</h1><p>A local-first prototype for invoice review and financial reconciliation. Create an account to start.</p><div class="row"><div><label for="username">Username</label><input id="username" autocomplete="username" placeholder="e.g. abhijit"></div><div><label for="password">Password (8+ characters)</label><input id="password" type="password" autocomplete="current-password"></div></div><button id="register">Create account</button> <button id="login" class="secondary">Log in</button></section>
+<div id="app" class="hidden">
+<div class="panel"><h1>Reconciliation overview</h1><p class="muted">Local demo • human review required before financial or tax decisions</p><div class="alert">This is a prototype, not a certified GST system. No GST filing is performed. Generated CSV is a review worksheet only, not a portal upload file.</div><div class="grid"><div class="metric"><span>Invoices loaded</span><b id="invoicesCount">0</b></div><div class="metric"><span>Three-way matched</span><b id="matchedCount">0</b></div><div class="metric"><span>For manual review</span><b id="reviewCount">0</b></div><div class="metric"><span>Unmatched payments</span><b id="unmatchedCount">0</b></div></div></div>
+<section class="panel"><h2>1. Upload transaction spreadsheets</h2><p class="muted">Choose CSV or Excel files. The importer adds rows to existing records.</p><form id="upForm"><div class="row"><div><label for="kind">Data type</label><select id="kind" name="kind"><option value="invoices">Invoices</option><option value="payments">UPI/bank payments</option><option value="ledger">Ledger entries</option></select></div><div><label for="upFile">CSV or XLSX file</label><input id="upFile" name="file" type="file" accept=".csv,.xlsx" required></div><button>Import rows</button></div></form><details><summary>Expected column names</summary><p class="help">Invoices: invoice_no, gstin, date, amount, taxable_value, tax, transaction_id. Payments: transaction_id, invoice_no, date, amount. Ledger: invoice_no, gstin, date, amount.</p></details></section>
+<section class="panel"><h2>2. Extract a single invoice document</h2><p class="muted">Upload a PDF or image. Extracted values are estimates and must be checked before saving.</p><form id="extractForm"><div class="row"><div><label for="docFile">Printed invoice PDF, JPG or PNG</label><input id="docFile" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div><button id="readInvoiceBtn">Read invoice</button></div></form><p id="ocrStatus" class="ocr-status"></p>
+<form id="invoiceForm"><div class="grid"><div><label for="invoice_no">Invoice number</label><input id="invoice_no" required></div><div><label for="gstin">Supplier GSTIN</label><input id="gstin"></div><div><label for="date">Invoice date (YYYY-MM-DD)</label><input id="date" placeholder="2026-10-21"></div><div><label for="amount">Total amount</label><input id="amount" type="number" min="0" step=".01" required></div><div><label for="taxable_value">Taxable value</label><input id="taxable_value" type="number" min="0" step=".01"></div><div><label for="tax">GST amount (if known)</label><input id="tax" type="number" min="0" step=".01"></div><div><label for="transaction_id">Payment transaction ID</label><input id="transaction_id"></div><div><label for="party">Counterparty</label><input id="party"></div></div><button>Save reviewed invoice</button></form>
+<details id="extractDetails" class="hidden"><summary>Extracted document text preview</summary><pre id="ocrText" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></details></section>
+<section class="panel"><div class="sectionhead"><h2>3. Reconciliation results</h2><button id="refresh" class="secondary">Refresh findings</button></div><p class="muted">A payment is matched only with an explicit invoice number or transaction ID. Matching also requires a ledger record for a green result.</p><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Amount</th><th>Paid</th><th>Difference</th><th>Ledger</th><th>Status</th><th>Evidence/reason</th></tr></thead><tbody id="results"><tr><td colspan="7">No invoices yet.</td></tr></tbody></table></div><h3>Unmatched payments</h3><div id="unmatched" class="muted">None</div></section>
+<section class="panel"><h2>4. Data quality checks</h2><p>Checks flag missing fields and arithmetic differences. Not an automated tax eligibility determination.</p><div id="checks" class="muted">No checks yet.</div></section>
+<section class="panel"><h2>5. Draft export & audit</h2><p>Export an explicitly unverified review worksheet and inspect the action history.</p><div class="row"><a href="/api/draft.csv" class="button">Export review CSV</a><button id="auditBtn" class="secondary">Show audit log</button><button id="clear" class="danger">Delete my imported data</button></div><div id="auditLog" class="muted"></div></section></div>
+<div role="status" aria-live="polite" id="notice"></div><p class="help">AutoCA prototype • local server only • do not use real confidential financial records with an unreviewed deployment.</p></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const fieldIds=['invoice_no','gstin','date','amount','taxable_value','tax','transaction_id','party'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const note=(txt,bad=false)=>{$('notice').textContent=txt;$('notice').style.color=bad?'#a82525':'#196c49'};
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options});let d;try{d=await r.json()}catch{throw Error('Server returned an invalid response')}if(!r.ok)throw Error(d.error||'Request failed');return d}
+const post=(url,obj)=>api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+function show(logged){$('auth').classList.toggle('hidden',logged);$('app').classList.toggle('hidden',!logged);$('logout').classList.toggle('hidden',!logged);if(logged)refresh()}
+async function auth(mode){try{let d=await post('/api/'+mode,{username:$('username').value,password:$('password').value});show(true);note('Signed in as '+d.username)}catch(e){note(e.message,true)}}
+$('register').addEventListener('click',()=>auth('register'));$('login').addEventListener('click',()=>auth('login'));
+$('logout').addEventListener('click',async()=>{try{await post('/api/logout',{});show(false);note('Signed out')}catch(e){note(e.message,true)}});
+$('upForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const file=$('upFile').files && $('upFile').files[0];
+ if(!file){note('Please choose a CSV or XLSX file before importing.',true);return}
+ const btn=$('upForm').querySelector('button[type="submit"],button');
+ btn.disabled=true;const oldText=btn.textContent;btn.textContent='Importing…';
+ try{
+  const formData=new FormData($('upForm'));
+  const r=await fetch('/api/upload',{method:'POST',body:formData,credentials:'same-origin'});
+  let d;try{d=await r.json()}catch{throw Error('Server returned an invalid response')}
+  if(!r.ok)throw Error(d.error||'Upload failed');
+  note('Import complete: '+d.added+' invoice/transaction rows added.'+(d.warnings&&d.warnings.length?'\nWarnings: '+d.warnings.join('; '):''));
+  $('upForm').reset();
+  await refresh();
+ }catch(err){note(err.message,true)}
+ finally{btn.disabled=false;btn.textContent=oldText}
+});
+$('extractForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const file=$('docFile').files && $('docFile').files[0];
+ if(!file){note('Please choose a PDF, JPG or PNG invoice first.',true);return}
+ const btn=$('readInvoiceBtn');btn.disabled=true;btn.textContent='Reading…';
+ $('ocrStatus').textContent='Reading invoice. Please wait for OCR to finish.';
+ try{
+  const formData=new FormData($('extractForm'));
+  const r=await fetch('/api/extract',{method:'POST',body:formData,credentials:'same-origin'});
+  let d;try{d=await r.json()}catch{throw Error('Server returned an invalid response')}
+  if(!r.ok)throw Error(d.error||'Unable to extract invoice');
+  const fields=d.fields||{};const filled=[];
+  fieldIds.forEach(id=>{
+   const value=fields[id];
+   if(value!==undefined && value!==null && String(value).trim()!==''){
+    $(id).value=String(value);filled.push(id);
+   }
+  });
+  $('ocrText').textContent=d.text_preview||'OCR did not return readable text. Try a sharper, brighter image with the whole invoice visible.';
+  $('extractDetails').classList.remove('hidden');
+  $('ocrStatus').textContent='Recognised '+filled.length+' of 8 fields: '+(filled.length?filled.join(', '):'none')+'.';
+  note((d.warning||'Extraction complete.')+' Fields recognised: '+filled.length+'/8. Check the original invoice before saving.',true);
+  if(!filled.length) note('OCR returned no usable fields. Check the text preview below; if it is blank or garbled, the image is not being read correctly.',true);
+  $('invoice_no').focus();
+ }catch(err){$('ocrStatus').textContent='Extraction failed: '+err.message;note(err.message,true)}
+ finally{btn.disabled=false;btn.textContent='Read invoice'}
+});
+$('invoiceForm').addEventListener('submit',async e=>{e.preventDefault();try{let payload={};fieldIds.forEach(id=>payload[id]=$(id).value.trim());let d=await post('/api/invoice',payload);note('Reviewed invoice saved. '+d.warnings.join('; '));$('invoiceForm').reset();refresh()}catch(err){note(err.message,true)}});
+async function refresh(){try{let d=await api('/api/data'),r=d.reconciliation;$('invoicesCount').textContent=r.stats.invoices;$('matchedCount').textContent=r.stats.matched;$('reviewCount').textContent=r.stats.review;$('unmatchedCount').textContent=r.stats.unmatched_payments;
+$('results').innerHTML=r.findings.length?r.findings.map(x=>`<tr><td><b>${esc(x.invoice_no)}</b><div class="small">${esc(x.gstin)}</div></td><td>₹${esc(x.invoice_amount)}</td><td>₹${esc(x.paid)}</td><td>₹${esc(x.difference)}</td><td>${esc(x.ledger)}</td><td><span class="pill ${esc(x.status)}">${esc(x.status.replaceAll('_',' '))}</span><div class="small">${esc(x.confidence)} reference confidence</div></td><td>${esc(x.reason)}<div class="small">${esc(x.payment_refs.filter(Boolean).join(', '))}</div></td></tr>`).join(''):'<tr><td colspan="7">No invoices yet. Import samples or enter an invoice.</td></tr>';
+$('unmatched').textContent=r.unmatched_payments.length?r.unmatched_payments.map(x=>`${x.transaction_id||'No reference'}: ₹${x.amount}`).join(' • '):'None';
+$('checks').innerHTML=d.checks.length?d.checks.map(x=>`<p><b>${esc(x.invoice_no)}</b>: ${esc(x.issues.join('; '))}</p>`).join(''):'No data quality alerts.';
+}catch(e){note(e.message,true)}}
+$('refresh').addEventListener('click',refresh);
+$('auditBtn').addEventListener('click',async()=>{try{let d=await api('/api/audit');$('auditLog').innerHTML=d.events.map(x=>`<p>${esc(x.created_at)} • ${esc(x.action)} • ${esc(x.details)}</p>`).join('')||'No events'}catch(e){note(e.message,true)}});
+$('clear').addEventListener('click',async()=>{let answer=prompt('To delete imported data type DELETE MY DATA');if(answer!=='DELETE MY DATA')return;try{await post('/api/clear',{confirm:answer});note('Imported data deleted');refresh()}catch(e){note(e.message,true)}});
+api('/api/me').then(d=>show(d.logged_in)).catch(()=>show(false));
+})();
+</script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
+<footer style="margin:2rem 0;text-align:center;font-size:0.9rem;">
+  <a href="/privacy">Privacy Policy</a> ·
+  <a href="/terms">Terms of Service</a> ·
+  <a href="/download/autoca.apk">Download Android App (.apk)</a>
+</footer>
+</body></html>
