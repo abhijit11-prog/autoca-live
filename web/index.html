@@ -13,7 +13,7 @@
     .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
     .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
     .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#39a4ff,#0066ff);display:grid;place-items:center;color:#041226;font-weight:900}
-    .top-actions{display:flex;gap:8px;align-items:center}
+    .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .pill{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#0d2242;color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
     .pill.primary{background:linear-gradient(90deg,#2b8cff,#1668e3);border:0}
     h1{margin:0;font-size:26px;font-weight:800}
@@ -31,6 +31,7 @@
     .btn{margin-top:10px;padding:10px 14px;border:0;border-radius:11px;background:linear-gradient(90deg,#2b8cff,#1668e3);color:#fff;font-weight:700;cursor:pointer}
     .btn.sec{background:#12294b;border:1px solid var(--line)}
     .btn.danger{background:#5a1d2b;border:1px solid #9c2f47}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
     .tx{display:flex;justify-content:space-between;align-items:center;background:#0a1c38;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;gap:10px}
     .muted{color:var(--muted);font-size:12px}
     .msg{margin-top:10px;font-size:13px;color:var(--cyan);min-height:18px}
@@ -99,12 +100,16 @@
       <div class="box">
         <h2>Invoice OCR (PDF / PNG / JPG)</h2>
         <input id="ocrFile" type="file" accept=".pdf,.png,.jpg,.jpeg" />
-        <button class="btn" onclick="runOcr()">Extract Fields</button>
+        <button class="btn" id="ocrBtn" onclick="runOcr()">Extract Fields</button>
         <input id="invNo" placeholder="Invoice No" />
         <input id="invGstin" placeholder="Supplier GSTIN" />
         <input id="invDate" placeholder="Date (YYYY-MM-DD)" />
         <input id="invAmt" type="number" step="0.01" placeholder="Total Amount" />
         <button class="btn sec" onclick="saveInvoice()">Save Reviewed Invoice</button>
+        <div id="nextStepBar" class="top-actions" style="display:none;margin-top:10px">
+          <button class="pill primary" onclick="openTab('home')">View in Home</button>
+          <button class="pill" onclick="openTab('reports')">Open Reports</button>
+        </div>
         <div class="msg" id="ocrMsg"></div>
       </div>
     </div>
@@ -181,7 +186,7 @@ async function submitAuth(){
   const r = await fetch(authMode==='login' ? '/api/login' : '/api/register', {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username,password})
   });
-  const d = await r.json();
+  const d = await r.json().catch(()=>({}));
   document.getElementById('authMsg').textContent = d.error || `Signed in as ${d.username}`;
   if(r.ok) await checkMe();
 }
@@ -191,7 +196,7 @@ async function logout(){
 }
 async function checkMe(){
   const r = await fetch('/api/me');
-  const d = await r.json();
+  const d = await r.json().catch(()=>({logged_in:false}));
   document.getElementById('authGate').style.display = d.logged_in ? 'none' : 'block';
   document.getElementById('authBtn').textContent = d.logged_in ? 'Account' : 'Sign In';
   document.getElementById('whoText').textContent = d.logged_in ? 'Session active' : 'Not signed in';
@@ -199,13 +204,16 @@ async function checkMe(){
 }
 async function loadData(){
   const r = await fetch('/api/data');
-  if(!r.ok) return;
+  if(!r.ok){
+    document.getElementById('txList').innerHTML = `<div class="muted">Could not load records (HTTP ${r.status}).</div>`;
+    return;
+  }
   state = await r.json();
   renderAll();
   const ar = await fetch('/api/audit');
   if(ar.ok){
     const ad = await ar.json();
-    document.getElementById('auditBox').textContent = JSON.stringify({checks:state.checks, events:ad.events.slice(0,15)}, null, 2);
+    document.getElementById('auditBox').textContent = JSON.stringify({checks:state.checks, events:(ad.events||[]).slice(0,15)}, null, 2);
   }
 }
 function sumAmt(arr){ return arr.reduce((a,x)=>a+(Number(x.amount)||0),0); }
@@ -224,46 +232,75 @@ function renderAll(){
 }
 async function uploadSheet(){
   const file = document.getElementById('upFile').files[0];
-  if(!file) return;
+  const msg = document.getElementById('upMsg');
+  if(!file){ msg.textContent = 'Choose a CSV or XLSX file first.'; return; }
   const fd = new FormData();
   fd.append('kind', document.getElementById('upKind').value);
   fd.append('file', file);
   const r = await fetch('/api/upload',{method:'POST',body:fd});
-  const d = await r.json();
-  document.getElementById('upMsg').textContent = d.error || `Added ${d.added} rows (${(d.warnings||[]).length} warnings)`;
+  const d = await r.json().catch(()=>({}));
+  msg.textContent = d.error || `Added ${d.added} rows (${(d.warnings||[]).length} warnings)`;
   if(r.ok) await loadData();
 }
 async function runOcr(){
   const file = document.getElementById('ocrFile').files[0];
-  if(!file) return;
-  const fd = new FormData();
-  fd.append('file', file);
-  const r = await fetch('/api/extract',{method:'POST',body:fd});
-  const d = await r.json();
-  document.getElementById('ocrMsg').textContent = d.error || d.warning || 'Extracted';
-  if(d.fields){
-    document.getElementById('invNo').value = d.fields.invoice_no || '';
-    document.getElementById('invGstin').value = d.fields.gstin || '';
-    document.getElementById('invDate').value = d.fields.date || '';
-    document.getElementById('invAmt').value = d.fields.amount || '';
+  const btn = document.getElementById('ocrBtn');
+  const msg = document.getElementById('ocrMsg');
+  if(!file){ msg.textContent = 'Select a PDF, PNG, or JPG first.'; return; }
+  btn.disabled = true;
+  msg.textContent = 'Extracting invoice fields...';
+  try{
+    const fd = new FormData();
+    fd.append('file', file);
+    const r = await fetch('/api/extract',{method:'POST',body:fd});
+    const text = await r.text();
+    let d = {};
+    try{ d = JSON.parse(text); }catch(_){ d = {error: text || `HTTP ${r.status}`}; }
+    if(!r.ok){
+      msg.textContent = `OCR unavailable on server (${r.status}). Fill fields manually below and save.`;
+      return;
+    }
+    msg.textContent = d.warning || 'Extracted — verify fields before saving.';
+    if(d.fields){
+      document.getElementById('invNo').value = d.fields.invoice_no || '';
+      document.getElementById('invGstin').value = d.fields.gstin || '';
+      document.getElementById('invDate').value = d.fields.date || '';
+      document.getElementById('invAmt').value = d.fields.amount || '';
+    }
+  }finally{
+    btn.disabled = false;
   }
 }
 async function saveInvoice(){
+  const msg = document.getElementById('ocrMsg');
   const body = {
     invoice_no: document.getElementById('invNo').value.trim(),
     gstin: document.getElementById('invGstin').value.trim(),
     date: document.getElementById('invDate').value.trim(),
     amount: document.getElementById('invAmt').value.trim(),
   };
+  if(!body.invoice_no || !body.amount){
+    msg.textContent = 'Invoice No and Total Amount are required.';
+    return;
+  }
   const r = await fetch('/api/invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d = await r.json();
-  document.getElementById('ocrMsg').textContent = d.error || 'Saved invoice';
-  if(r.ok) await loadData();
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok){
+    msg.textContent = d.error || 'Could not save invoice. Check that you are signed in.';
+    return;
+  }
+  msg.textContent = `Saved ${body.invoice_no.toUpperCase()}. KPIs and Reports updated.`;
+  document.getElementById('nextStepBar').style.display = 'flex';
+  document.getElementById('invNo').value = '';
+  document.getElementById('invGstin').value = '';
+  document.getElementById('invDate').value = '';
+  document.getElementById('invAmt').value = '';
+  await loadData();
 }
 async function clearData(){
   const confirm = document.getElementById('clearConfirm').value.trim();
   const r = await fetch('/api/clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm})});
-  const d = await r.json();
+  const d = await r.json().catch(()=>({}));
   document.getElementById('profMsg').textContent = d.error || 'All records cleared';
   if(r.ok) await loadData();
 }
