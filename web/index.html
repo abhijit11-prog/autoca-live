@@ -8,137 +8,267 @@
   <style>
     :root{--bg:#040d1d;--card:#0a1a33;--line:#17355e;--text:#f2f7ff;--muted:#8aa4c8;--blue:#2b8cff;--cyan:#29d3ff;--purple:#8c5cff;--green:#18d47f;--red:#ff5d73}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#164684 0%,#071730 48%,var(--bg) 100%);color:var(--text);padding-bottom:84px}
-    .wrap{max-width:520px;margin:0 auto;padding:18px 16px}
-    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-    .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.2px}
-    .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#39a4ff,#0066ff);display:grid;place-items:center;color:#041226;font-weight:900;box-shadow:0 0 18px rgba(43,140,255,.45)}
-    .avatar{width:36px;height:36px;border-radius:999px;background:#11294d;border:1px solid var(--line);display:grid;place-items:center;color:#dceaff}
-    h1{margin:0;font-size:28px;font-weight:800}
-    .sub{color:var(--muted);font-size:14px;margin:6px 0 18px}
-    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-    .kpi{background:linear-gradient(180deg,rgba(16,38,72,.92),rgba(8,20,40,.96));border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
-    .ico{width:28px;height:28px;border-radius:9px;margin:0 auto 8px;display:grid;place-items:center;font-weight:800}
-    .ico.g{background:rgba(24,212,127,.14);color:var(--green)}.ico.r{background:rgba(255,93,115,.14);color:var(--red)}.ico.b{background:rgba(43,140,255,.16);color:var(--cyan)}
-    .k-lbl{font-size:11px;color:var(--muted)}.k-val{font-size:16px;font-weight:800;margin-top:4px}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#164684 0%,#071730 48%,var(--bg) 100%);color:var(--text);padding-bottom:88px}
+    .wrap{max-width:780px;margin:0 auto;padding:18px 16px}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
+    .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#39a4ff,#0066ff);display:grid;place-items:center;color:#041226;font-weight:900}
+    .top-actions{display:flex;gap:8px;align-items:center}
+    .pill{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#0d2242;color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+    .pill.primary{background:linear-gradient(90deg,#2b8cff,#1668e3);border:0}
+    h1{margin:0;font-size:26px;font-weight:800}
+    .sub{color:var(--muted);font-size:13px;margin:4px 0 16px}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .kpi,.box{background:linear-gradient(180deg,rgba(14,35,68,.94),rgba(7,18,36,.97));border:1px solid var(--line);border-radius:16px;padding:14px}
+    .kpi{text-align:center}
+    .k-lbl{font-size:11px;color:var(--muted)}.k-val{font-size:18px;font-weight:800;margin-top:6px}
     .g{color:var(--green)}.r{color:var(--red)}.b{color:var(--cyan)}
-    .panel-box{background:linear-gradient(180deg,rgba(13,32,62,.92),rgba(7,18,36,.96));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
-    .row-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-    .row-hd h2,.row-hd span{margin:0;font-size:16px;font-weight:700}
-    select{background:#091930;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px}
-    .link{color:#4ea3ff;font-size:13px;font-weight:600;cursor:pointer}
-    .tx{display:flex;justify-content:space-between;align-items:center;background:rgba(11,27,52,.9);border:1px solid var(--line);border-radius:15px;padding:12px 14px;margin-bottom:10px}
-    .tx-l{display:flex;align-items:center;gap:12px}
-    .tx-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#11284b;font-size:16px}
-    .tx-title{font-weight:700;font-size:14px}.tx-date{font-size:12px;color:var(--muted);margin-top:2px}
-    .tx-amt{font-weight:800;font-size:14px}
-    .nav{position:fixed;left:0;right:0;bottom:0;background:#051022;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0}
-    .nav button{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .row-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+    .row-hd h2{margin:0;font-size:16px;font-weight:700}
+    select,input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#07162c;color:var(--text);margin-top:8px}
+    select{width:auto;margin-top:0;padding:6px 10px;font-size:12px}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+    .btn{margin-top:10px;padding:10px 14px;border:0;border-radius:11px;background:linear-gradient(90deg,#2b8cff,#1668e3);color:#fff;font-weight:700;cursor:pointer}
+    .btn.sec{background:#12294b;border:1px solid var(--line)}
+    .btn.danger{background:#5a1d2b;border:1px solid #9c2f47}
+    .tx{display:flex;justify-content:space-between;align-items:center;background:#0a1c38;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;gap:10px}
+    .muted{color:var(--muted);font-size:12px}
+    .msg{margin-top:10px;font-size:13px;color:var(--cyan);min-height:18px}
+    .nav{position:fixed;left:0;right:0;bottom:0;background:#051022;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0;z-index:20}
+    .nav button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:4px}
     .nav button.active{color:var(--blue);font-weight:700}
     .tab{display:none}.tab.active{display:block}
-    input{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:#07162c;color:var(--text);margin-top:8px}
-    .btn{margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(90deg,#2b8cff,#1668e3);color:#fff;font-weight:700;cursor:pointer}
+    .auth-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .auth-bar button{padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:#0a1c38;color:var(--text);cursor:pointer}
+    .auth-bar button.active{background:#2b8cff;border:0}
+    pre{white-space:pre-wrap;background:#061327;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:12px;max-height:220px;overflow:auto}
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="brand"><div class="logo">AC</div>AutoCA</div>
-    <div class="avatar">👤</div>
+    <div class="top-actions">
+      <a class="pill primary" href="/download/autoca.apk">Download APK</a>
+      <button class="pill" id="authBtn" onclick="openTab('profile')">Sign In</button>
+    </div>
+  </div>
+
+  <div id="authGate" class="box" style="margin-bottom:14px">
+    <div class="auth-bar">
+      <button id="mLogin" class="active" onclick="setAuthMode('login')">Login</button>
+      <button id="mReg" onclick="setAuthMode('register')">Create Account</button>
+    </div>
+    <div class="grid2">
+      <input id="authUser" placeholder="Username (3-30 a-z, 0-9, _)" />
+      <input id="authPass" type="password" placeholder="Password (8+ chars)" />
+    </div>
+    <button class="btn" onclick="submitAuth()">Continue</button>
+    <div class="msg" id="authMsg"></div>
   </div>
 
   <section id="tab-home" class="tab active">
-    <h1>Good morning 👋</h1>
-    <div class="sub">Let's manage your finances today!</div>
-
+    <h1 id="greeting">Good evening 👋</h1>
+    <div class="sub">Review-only reconciliation — verify all OCR &amp; draft exports before filing.</div>
     <div class="kpis">
-      <div class="kpi"><div class="ico g">↑</div><div class="k-lbl">Total Income</div><div class="k-val g">₹75,250</div></div>
-      <div class="kpi"><div class="ico r">↓</div><div class="k-lbl">Total Expenses</div><div class="k-val r">₹42,780</div></div>
-      <div class="kpi"><div class="ico b">👛</div><div class="k-lbl">Net Balance</div><div class="k-val b">₹32,470</div></div>
+      <div class="kpi"><div class="k-lbl">Invoices Total</div><div class="k-val g" id="kpiInv">₹0.00</div></div>
+      <div class="kpi"><div class="k-lbl">Payments Total</div><div class="k-val r" id="kpiPay">₹0.00</div></div>
+      <div class="kpi"><div class="k-lbl">Review Needed</div><div class="k-val b" id="kpiRev">0</div></div>
     </div>
-
-    <div class="panel-box">
-      <div class="row-hd">
-        <h2>Income vs Expenses</h2>
-        <select id="range"><option>This Month</option><option>Last Month</option></select>
-      </div>
-      <canvas id="trendChart" height="175"></canvas>
+    <div class="box" style="margin-bottom:14px">
+      <div class="row-hd"><h2>Invoices vs Payments</h2><select id="range" onchange="renderAll()"><option>All Records</option><option>This Month</option></select></div>
+      <canvas id="trendChart" height="150"></canvas>
     </div>
-
-    <div class="row-hd">
-      <h2>Recent Transactions</h2>
-      <span class="link" onclick="openTab('tx')">View All →</span>
-    </div>
-    <div id="txList">
-      <div class="tx"><div class="tx-l"><div class="tx-ico g">⇅</div><div><div class="tx-title">Salary Credit</div><div class="tx-date">Dec 21, 2026</div></div></div><div class="tx-amt g">+ ₹50,000</div></div>
-      <div class="tx"><div class="tx-l"><div class="tx-ico r">🛒</div><div><div class="tx-title">Amazon Purchase</div><div class="tx-date">Dec 20, 2026</div></div></div><div class="tx-amt r">- ₹2,499</div></div>
-      <div class="tx"><div class="tx-l"><div class="tx-ico b">🍽</div><div><div class="tx-title">Food &amp; Dining</div><div class="tx-date">Dec 19, 2026</div></div></div><div class="tx-amt r">- ₹620</div></div>
-    </div>
+    <div class="row-hd"><h2>Recent Invoices</h2><button class="pill" onclick="openTab('tx')">+ Add / Upload</button></div>
+    <div id="txList"><div class="muted">Sign in to view your records.</div></div>
   </section>
 
   <section id="tab-tx" class="tab">
-    <div class="panel-box">
-      <h2>Add / Reconcile Entry</h2>
-      <input id="title" placeholder="Description or Invoice No (e.g. INV-2026-02)" />
-      <input id="amount" type="number" placeholder="Amount (₹)" />
-      <button class="btn" onclick="addEntry()">Save Entry</button>
+    <div class="grid2">
+      <div class="box">
+        <h2>Bulk Upload (CSV / XLSX)</h2>
+        <select id="upKind" style="margin-top:8px">
+          <option value="invoices">Invoices</option>
+          <option value="payments">Payments</option>
+          <option value="ledger">Ledger</option>
+        </select>
+        <input id="upFile" type="file" accept=".csv,.xlsx" />
+        <button class="btn" onclick="uploadSheet()">Upload Spreadsheet</button>
+        <div class="msg" id="upMsg"></div>
+      </div>
+      <div class="box">
+        <h2>Invoice OCR (PDF / PNG / JPG)</h2>
+        <input id="ocrFile" type="file" accept=".pdf,.png,.jpg,.jpeg" />
+        <button class="btn" onclick="runOcr()">Extract Fields</button>
+        <input id="invNo" placeholder="Invoice No" />
+        <input id="invGstin" placeholder="Supplier GSTIN" />
+        <input id="invDate" placeholder="Date (YYYY-MM-DD)" />
+        <input id="invAmt" type="number" step="0.01" placeholder="Total Amount" />
+        <button class="btn sec" onclick="saveInvoice()">Save Reviewed Invoice</button>
+        <div class="msg" id="ocrMsg"></div>
+      </div>
     </div>
   </section>
 
   <section id="tab-reports" class="tab">
-    <div class="panel-box">
-      <h2>Reconciliation Reports</h2>
-      <div class="sub" style="margin:0">CSV/Payments upload, ledger match status, and draft CSV export.</div>
+    <div class="box" style="margin-bottom:12px">
+      <div class="row-hd">
+        <h2>Reconciliation &amp; Draft Export</h2>
+        <div class="top-actions">
+          <a class="pill primary" href="/api/draft.csv">Export Draft CSV</a>
+          <button class="pill" onclick="loadData()">Refresh</button>
+        </div>
+      </div>
+      <div id="reconBox" class="muted">No data loaded.</div>
+    </div>
+    <div class="box">
+      <h2>Compliance &amp; Audit</h2>
+      <pre id="auditBox">No events yet.</pre>
     </div>
   </section>
 
   <section id="tab-profile" class="tab">
-    <div class="panel-box">
-      <h2>AutoCA Workspace</h2>
-      <div class="sub" style="margin:0">Track • Manage • Grow — https://autoca-live.onrender.com/</div>
+    <div class="box">
+      <h2>Workspace &amp; Downloads</h2>
+      <div class="sub" id="whoText">Not signed in</div>
+      <div class="top-actions" style="flex-wrap:wrap">
+        <a class="pill primary" href="/download/autoca.apk">Download autoca.apk</a>
+        <a class="pill" href="https://github.com/abhijit11-prog/autoca-live/tree/main/downloads" target="_blank" rel="noopener">GitHub APK Folder</a>
+        <button class="pill" onclick="logout()">Logout</button>
+      </div>
+      <hr style="border-color:var(--line);margin:16px 0" />
+      <input id="clearConfirm" placeholder='Type "DELETE MY DATA" to wipe imported records' />
+      <button class="btn danger" onclick="clearData()">Delete All Records</button>
+      <div class="msg" id="profMsg"></div>
     </div>
   </section>
 </div>
 
 <nav class="nav">
-  <button class="active" onclick="openTab('home',this)">🏠<span>Home</span></button>
-  <button onclick="openTab('tx',this)">⇄<span>Transactions</span></button>
-  <button onclick="openTab('reports',this)">📊<span>Reports</span></button>
-  <button onclick="openTab('profile',this)">👤<span>Profile</span></button>
+  <button class="active" onclick="openTab('home',this)">Home</button>
+  <button onclick="openTab('tx',this)">Upload / Entry</button>
+  <button onclick="openTab('reports',this)">Reports</button>
+  <button onclick="openTab('profile',this)">Profile</button>
 </nav>
 
 <script>
+let authMode = 'login', state = {invoices:[], payments:[], ledger:[], reconciliation:{stats:{}}, checks:[]};
 const chart = new Chart(document.getElementById('trendChart'), {
   type:'line',
-  data:{
-    labels:['1','7','14','21','31'],
-    datasets:[
-      {label:'Income',data:[38,52,47,61,75],borderColor:'#2b8cff',backgroundColor:'rgba(43,140,255,.18)',tension:.38,pointRadius:3},
-      {label:'Expenses',data:[22,31,29,25,43],borderColor:'#8c5cff',backgroundColor:'rgba(140,92,255,.16)',tension:.38,pointRadius:3}
-    ]
-  },
-  options:{
-    plugins:{legend:{labels:{color:'#dceaff',usePointStyle:true}}},
-    scales:{x:{grid:{color:'rgba(138,164,200,.12)'},ticks:{color:'#8aa4c8'}},y:{grid:{color:'rgba(138,164,200,.12)'},ticks:{color:'#8aa4c8',callback:v=>v+'k'}}}
-  }
+  data:{labels:['Invoices','Payments','Matched','Review'],datasets:[{label:'Count / Amount',data:[0,0,0,0],borderColor:'#2b8cff',tension:.35}]},
+  options:{plugins:{legend:{labels:{color:'#dceaff'}}},scales:{x:{ticks:{color:'#8aa4c8'}},y:{ticks:{color:'#8aa4c8'}}}}
 });
-function openTab(id,btn){
+
+function setGreeting(){
+  const hr = new Date().getHours();
+  const word = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = `${word} 👋`;
+}
+function openTab(id, btn){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');
   document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
-  else document.querySelectorAll('.nav button')[id==='tx'?1:0].classList.add('active');
 }
-function addEntry(){
-  const title = document.getElementById('title').value.trim() || 'Manual Entry';
-  const amt = Number(document.getElementById('amount').value || 0);
-  if(!amt) return;
-  const row = document.createElement('div');
-  row.className='tx';
-  row.innerHTML=`<div class="tx-l"><div class="tx-ico g">📄</div><div><div class="tx-title">${title}</div><div class="tx-date">Just now</div></div></div><div class="tx-amt g">+ ₹${amt.toLocaleString()}</div>`;
-  document.getElementById('txList').prepend(row);
-  openTab('home', document.querySelector('.nav button'));
+function setAuthMode(m){
+  authMode = m;
+  document.getElementById('mLogin').classList.toggle('active', m==='login');
+  document.getElementById('mReg').classList.toggle('active', m==='register');
 }
+async function submitAuth(){
+  const username = document.getElementById('authUser').value.trim();
+  const password = document.getElementById('authPass').value;
+  const r = await fetch(authMode==='login' ? '/api/login' : '/api/register', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username,password})
+  });
+  const d = await r.json();
+  document.getElementById('authMsg').textContent = d.error || `Signed in as ${d.username}`;
+  if(r.ok) await checkMe();
+}
+async function logout(){
+  await fetch('/api/logout',{method:'POST'});
+  await checkMe();
+}
+async function checkMe(){
+  const r = await fetch('/api/me');
+  const d = await r.json();
+  document.getElementById('authGate').style.display = d.logged_in ? 'none' : 'block';
+  document.getElementById('authBtn').textContent = d.logged_in ? 'Account' : 'Sign In';
+  document.getElementById('whoText').textContent = d.logged_in ? 'Session active' : 'Not signed in';
+  if(d.logged_in) await loadData();
+}
+async function loadData(){
+  const r = await fetch('/api/data');
+  if(!r.ok) return;
+  state = await r.json();
+  renderAll();
+  const ar = await fetch('/api/audit');
+  if(ar.ok){
+    const ad = await ar.json();
+    document.getElementById('auditBox').textContent = JSON.stringify({checks:state.checks, events:ad.events.slice(0,15)}, null, 2);
+  }
+}
+function sumAmt(arr){ return arr.reduce((a,x)=>a+(Number(x.amount)||0),0); }
+function renderAll(){
+  const invSum = sumAmt(state.invoices||[]), paySum = sumAmt(state.payments||[]);
+  const stats = (state.reconciliation && state.reconciliation.stats) || {};
+  document.getElementById('kpiInv').textContent = '₹' + invSum.toLocaleString('en-IN',{minimumFractionDigits:2});
+  document.getElementById('kpiPay').textContent = '₹' + paySum.toLocaleString('en-IN',{minimumFractionDigits:2});
+  document.getElementById('kpiRev').textContent = stats.review ?? 0;
+  chart.data.datasets[0].data = [state.invoices.length, state.payments.length, stats.matched||0, stats.review||0];
+  chart.update();
+  const list = document.getElementById('txList');
+  const rows = (state.invoices||[]).slice(-8).reverse();
+  list.innerHTML = rows.length ? rows.map(x=>`<div class="tx"><div><strong>${x.invoice_no}</strong><div class="muted">${x.date||'No date'} • ${x.gstin||'No GSTIN'}</div></div><div class="g">₹${Number(x.amount).toLocaleString('en-IN')}</div></div>`).join('') : '<div class="muted">No invoices yet.</div>';
+  document.getElementById('reconBox').innerHTML = `<pre>${JSON.stringify(state.reconciliation, null, 2)}</pre>`;
+}
+async function uploadSheet(){
+  const file = document.getElementById('upFile').files[0];
+  if(!file) return;
+  const fd = new FormData();
+  fd.append('kind', document.getElementById('upKind').value);
+  fd.append('file', file);
+  const r = await fetch('/api/upload',{method:'POST',body:fd});
+  const d = await r.json();
+  document.getElementById('upMsg').textContent = d.error || `Added ${d.added} rows (${(d.warnings||[]).length} warnings)`;
+  if(r.ok) await loadData();
+}
+async function runOcr(){
+  const file = document.getElementById('ocrFile').files[0];
+  if(!file) return;
+  const fd = new FormData();
+  fd.append('file', file);
+  const r = await fetch('/api/extract',{method:'POST',body:fd});
+  const d = await r.json();
+  document.getElementById('ocrMsg').textContent = d.error || d.warning || 'Extracted';
+  if(d.fields){
+    document.getElementById('invNo').value = d.fields.invoice_no || '';
+    document.getElementById('invGstin').value = d.fields.gstin || '';
+    document.getElementById('invDate').value = d.fields.date || '';
+    document.getElementById('invAmt').value = d.fields.amount || '';
+  }
+}
+async function saveInvoice(){
+  const body = {
+    invoice_no: document.getElementById('invNo').value.trim(),
+    gstin: document.getElementById('invGstin').value.trim(),
+    date: document.getElementById('invDate').value.trim(),
+    amount: document.getElementById('invAmt').value.trim(),
+  };
+  const r = await fetch('/api/invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d = await r.json();
+  document.getElementById('ocrMsg').textContent = d.error || 'Saved invoice';
+  if(r.ok) await loadData();
+}
+async function clearData(){
+  const confirm = document.getElementById('clearConfirm').value.trim();
+  const r = await fetch('/api/clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm})});
+  const d = await r.json();
+  document.getElementById('profMsg').textContent = d.error || 'All records cleared';
+  if(r.ok) await loadData();
+}
+setGreeting();
+checkMe();
 </script>
 </body>
 </html>
