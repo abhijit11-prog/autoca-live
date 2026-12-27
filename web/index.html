@@ -162,7 +162,70 @@
     .panel.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    /* Live Floating Slide Hero */
+    .live-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(40,120,255,0.18), rgba(39,213,245,0.07));
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 20px 22px 16px;
+      margin-bottom: 14px;
+      animation: floatCard 6s ease-in-out infinite;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .greet-line { font-size: 13px; color: var(--cyan); font-weight: 700; letter-spacing: 0.02em; }
+    .live-clock {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(5, 11, 22, 0.55);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .slide-stage { position: relative; min-height: 78px; }
+    .hero-slide {
+      display: none;
+      animation: slideIn 420ms cubic-bezier(.2,.8,.2,1);
+    }
+    .hero-slide.active { display: block; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .hero-slide h2 { margin: 0 0 6px; font-size: clamp(19px, 2.8vw, 24px); letter-spacing: -0.02em; }
+    .hero-slide p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; max-width: 65ch; }
+    .slide-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0;
+      background: rgba(255,255,255,0.22); cursor: pointer;
+      transition: width 220ms ease, background 220ms ease;
+    }
+    .dot.active { width: 22px; background: var(--cyan); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .grid-4 { grid-template-columns: 1fr; } }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
 
@@ -316,6 +379,38 @@
 
     <!-- OVERVIEW TAB -->
     <section id="tab-overview" class="panel active">
+      <div class="live-hero" id="liveHero">
+        <div class="hero-top">
+          <div class="greet-line" id="liveGreeting">Good evening, welcome back</div>
+          <div class="live-clock" id="liveClock">--:--:--</div>
+        </div>
+        <div class="slide-stage">
+          <div class="hero-slide active">
+            <h2>Automated Invoice Reconciliation</h2>
+            <p>Upload any CSV or TXT ledger to auto-map columns, verify subtotal + tax math, and flag mismatches before saving.</p>
+          </div>
+          <div class="hero-slide">
+            <h2>SHA-256 Audit Proof &amp; Reports</h2>
+            <p>Every saved file is cryptographically hashed for your audit history and ready for one-click CSV export.</p>
+          </div>
+          <div class="hero-slide">
+            <h2>Multi-Business &amp; Budget Alerts</h2>
+            <p>Switch seamlessly between Personal and Business workspaces while tracking live monthly budget progress bars.</p>
+          </div>
+        </div>
+        <div class="slide-controls">
+          <div class="dots" id="heroDots">
+            <button class="dot active" onclick="goSlide(0)" aria-label="Slide 1"></button>
+            <button class="dot" onclick="goSlide(1)" aria-label="Slide 2"></button>
+            <button class="dot" onclick="goSlide(2)" aria-label="Slide 3"></button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="sm primary" onclick="document.getElementById('fileInput').click()">Upload Ledger</button>
+            <button class="sm" onclick="switchTab('records')">View Records</button>
+          </div>
+        </div>
+      </div>
+
       <div class="grid-4">
         <div class="card">
           <div class="metric-label">Total Invoices</div>
@@ -550,6 +645,45 @@
       p.className = `pill ${pillClass}`;
     }
 
+    /* LIVE FLOATING HERO & GREETING */
+    let heroIdx = 0;
+    let heroTimer = null;
+
+    function updateLiveGreeting() {
+      const now = new Date();
+      const h = now.getHours();
+      const part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+      const badge = document.getElementById("accountBadge");
+      const name = badge && badge.textContent ? badge.textContent.trim() : "there";
+      const gEl = document.getElementById("liveGreeting");
+      const cEl = document.getElementById("liveClock");
+      if (gEl) gEl.textContent = `${part}, ${name} — AutoCA is live`;
+      if (cEl) cEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function goSlide(i) {
+      const slides = document.querySelectorAll("#liveHero .hero-slide");
+      const dots = document.querySelectorAll("#heroDots .dot");
+      if (!slides.length) return;
+      heroIdx = (i + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle("active", idx === heroIdx));
+      dots.forEach((d, idx) => d.classList.toggle("active", idx === heroIdx));
+    }
+
+    function startHeroAuto() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => goSlide(heroIdx + 1), 4500);
+    }
+
+    const heroBox = document.getElementById("liveHero");
+    if (heroBox) {
+      heroBox.addEventListener("mouseenter", () => clearInterval(heroTimer));
+      heroBox.addEventListener("mouseleave", startHeroAuto);
+    }
+    updateLiveGreeting();
+    setInterval(updateLiveGreeting, 1000);
+    startHeroAuto();
+
     /* AUTH */
     function showAuth(mode = "login") {
       authMode = mode;
@@ -573,6 +707,7 @@
       const badge = document.getElementById("accountBadge");
       badge.style.display = "";
       badge.textContent = user.name || user.email || "Signed in";
+      updateLiveGreeting();
       document.getElementById("budMonth").value = new Date().toISOString().slice(0, 7);
       loadBusinesses();
       loadProfile();
@@ -943,6 +1078,7 @@
       document.getElementById("profName").value = u.name || "";
       document.getElementById("profEmail").value = u.email || "";
       document.getElementById("accountBadge").textContent = u.name || u.email;
+      updateLiveGreeting();
     }
 
     async function updateProfile(e) {
@@ -957,6 +1093,7 @@
       const data = await res.json();
       if (!res.ok) { toast(data.detail || "Update failed", "err"); return; }
       document.getElementById("accountBadge").textContent = data.name;
+      updateLiveGreeting();
       toast("Profile updated!", "ok");
     }
 
