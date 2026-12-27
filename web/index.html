@@ -3,169 +3,265 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>AutoCA — Financial Reconciliation Workspace</title>
+  <title>AutoCA — Financial Reconciliation &amp; Audit Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070F1F;
-      --surface: rgba(18, 36, 61, 0.78);
-      --surface-solid: #12243D;
-      --border: rgba(154, 174, 201, 0.22);
-      --primary: #2878FF;
-      --cyan: #27D5F5;
-      --text: #F3F7FF;
-      --muted: #9AAEC9;
-      --ok: #22C55E;
-      --warn: #F59E0B;
-      --err: #EF4444;
+      --bg: #050b16;
+      --bg-elev: #0b1528;
+      --surface: rgba(15, 29, 53, 0.78);
+      --surface-solid: #10203a;
+      --border: rgba(148, 169, 201, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --primary: #2878ff;
+      --primary-hover: #1d64e0;
+      --cyan: #27d5f5;
+      --text: #f3f7ff;
+      --muted: #93a7c4;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 14px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+    * { box-sizing: border-box; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
     html, body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
       font-variant-numeric: tabular-nums;
       scroll-behavior: smooth;
+      min-height: 100%;
     }
 
     .glow {
       position: fixed;
       inset: -20% 0 auto 0;
-      height: 460px;
+      height: 520px;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 20%, rgba(40,120,255,0.24), rgba(39,213,245,0.08) 45%, transparent 72%);
+      background: radial-gradient(circle at 50% 15%, rgba(40,120,255,0.22), rgba(39,213,245,0.08) 42%, transparent 72%);
       z-index: 0;
     }
 
+    /* Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      padding: calc(12px + var(--safe-top)) 18px 12px;
+      z-index: 30;
+      padding: calc(10px + var(--safe-top)) 18px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: rgba(7, 15, 31, 0.85);
-      backdrop-filter: blur(14px);
+      background: rgba(5, 11, 22, 0.86);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
-
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.02em; font-size: 16px; }
     .mark {
       width: 34px; height: 34px; border-radius: 10px;
       display: grid; place-items: center;
-      background: #0B192E; border: 1px solid var(--border); color: #fff; font-weight: 700;
+      background: linear-gradient(135deg, #2878ff, #27d5f5);
+      color: #050b16; font-weight: 800; font-size: 13px;
     }
+    .header-left, .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    nav { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, .btn {
-      appearance: none; border: 1px solid var(--border); background: var(--surface-solid);
-      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      cursor: pointer; text-decoration: none;
-      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    select, input, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 150ms ease;
     }
+    select:focus, input:focus, textarea:focus { border-color: var(--cyan); }
+
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, opacity 140ms ease;
+    }
+    button:hover, .btn:hover { border-color: var(--border-strong); background: #162b4d; }
     button:active, .btn:active { transform: scale(0.97); }
     button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    button.ghost { background: transparent; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+    button.danger:hover { background: rgba(239,68,68,0.24); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    button.ghost:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    button.sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
 
-    /* Portfolio-style scroll slides for intro */
-    .slides {
-      position: relative; z-index: 1;
-      height: calc(100dvh - 64px);
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
+    /* Auth Screen */
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 60;
+      display: grid; place-items: center; padding: 18px;
+      background: radial-gradient(circle at 50% 20%, #0e1f3d, #050b16 65%);
     }
-    .slide {
-      min-height: calc(100dvh - 64px);
-      scroll-snap-align: start;
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 36px 20px;
-      max-width: 980px; margin: 0 auto;
+    .auth-card {
+      width: min(440px, 100%);
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
     }
-    .kicker { color: var(--cyan); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
-    h1 { font-size: clamp(32px, 6vw, 56px); margin: 10px 0 14px; line-height: 1.08; letter-spacing: -0.03em; }
-    h2 { font-size: clamp(22px, 3.6vw, 32px); margin: 0 0 10px; letter-spacing: -0.02em; }
-    p.lead { color: var(--muted); font-size: 16px; max-width: 62ch; line-height: 1.6; }
+    .auth-card input { width: 100%; margin: 8px 0; padding: 12px; }
 
-    /* Workspace */
-    .workspace {
+    /* Main Shell */
+    .app-shell {
       display: none;
-      position: relative; z-index: 1;
-      max-width: 1120px; margin: 0 auto;
-      padding: 20px 16px calc(92px + var(--safe-bottom));
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 16px calc(92px + var(--safe-bottom));
     }
-    .workspace.active { display: block; animation: fadeIn 220ms ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .app-shell.active { display: block; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; backdrop-filter: blur(12px);
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
-    .metric-label { color: var(--muted); font-size: 12px; }
-    .metric-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: rgba(40,120,255,0.16);
+      border-color: rgba(40,120,255,0.4);
+      color: #fff;
+    }
+
+    .panel { display: none; animation: fadeIn 180ms ease-out; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .metric-label { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .metric-val { font-size: 24px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .metric-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .dropzone {
-      margin-top: 14px;
-      border: 1.5px dashed rgba(39, 213, 245, 0.45);
-      border-radius: 16px; padding: 24px; text-align: center;
-      background: rgba(18, 36, 61, 0.45);
+      border: 1.5px dashed rgba(39, 213, 245, 0.42);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      background: rgba(16, 32, 58, 0.42);
+      transition: border-color 150ms ease, background 150ms ease;
     }
+    .dropzone.dragover { border-color: var(--cyan); background: rgba(39, 213, 245, 0.1); }
+
     .status-bar {
-      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
-      background: rgba(18, 36, 61, 0.9); border: 1px solid var(--border);
+      margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+      background: var(--surface-solid); border: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px;
     }
-    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
     .pill.ok { background: rgba(34,197,94,0.16); color: var(--ok); }
     .pill.warn { background: rgba(245,158,11,0.16); color: var(--warn); }
     .pill.err { background: rgba(239,68,68,0.16); color: var(--err); }
+    .pill.info { background: rgba(39,213,245,0.16); color: var(--cyan); }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
 
+    .progress {
+      width: 100%; height: 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px;
+    }
+    .progress > div { height: 100%; border-radius: 999px; transition: width 300ms ease; }
+
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 7, 16, 0.72);
-      display: none; place-items: center; z-index: 40; padding: 16px;
+      position: fixed; inset: 0; background: rgba(2, 6, 14, 0.76);
+      display: none; place-items: center; z-index: 50; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
       width: min(560px, 100%);
       background: var(--surface-solid); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px;
+      border-radius: 18px; padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
     }
-    .auth-screen {
-      position: fixed; inset: 0; z-index: 60;
-      display: grid; place-items: center; padding: 18px; background: var(--bg);
+
+    /* Toast */
+    #toastWrap {
+      position: fixed; right: 16px; bottom: 20px; z-index: 80;
+      display: flex; flex-direction: column; gap: 8px; max-width: 340px;
     }
-    .auth-card {
-      width: min(440px, 100%);
+    .toast {
       background: var(--surface-solid); border: 1px solid var(--border);
-      border-radius: 18px; padding: 24px;
+      border-left: 4px solid var(--cyan);
+      padding: 11px 14px; border-radius: 10px; font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      animation: fadeIn 180ms ease-out;
     }
-    .auth-card input {
-      display: block; width: 100%; margin: 10px 0; padding: 12px;
-      border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    }
-    #accountBar { display: none; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .toast.ok { border-left-color: var(--ok); }
+    .toast.err { border-left-color: var(--err); }
+    .toast.warn { border-left-color: var(--warn); }
+
+    .kicker { color: var(--cyan); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+    .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px; }
+    .checkbox-row { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       display: none; justify-content: space-around;
-      padding: 8px 10px calc(8px + var(--safe-bottom));
-      background: rgba(7, 15, 31, 0.92); backdrop-filter: blur(14px);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+      background: rgba(5, 11, 22, 0.94); backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
     }
     @media (max-width: 760px) {
-      .workspace.active ~ .bottom-nav { display: flex; }
-      header nav .desktop-only { display: none; }
+      .app-shell.active ~ .bottom-nav { display: flex; }
+      .hide-sm { display: none !important; }
     }
   </style>
 </head>
@@ -173,142 +269,273 @@
   <div class="glow"></div>
 
   <header>
-    <div class="brand">
-      <div class="mark">AC</div>
-      <span>AutoCA</span>
+    <div class="header-left">
+      <div class="brand">
+        <div class="mark">AC</div>
+        <span>AutoCA</span>
+      </div>
+      <select id="businessSelect" onchange="switchBusiness()" title="Active Workspace" style="display:none; max-width:210px;">
+        <option value="">Personal Workspace</option>
+      </select>
     </div>
-    <nav>
-      <span id="accountBar"><span id="accountName"></span><button onclick="logout()">Log out</button></span>
-      <button id="headerLogin" onclick="showAuth('login')">Log in</button>
-      <button id="headerRegister" class="primary" onclick="showAuth('register')">Sign up</button>
-      <button class="ghost desktop-only" onclick="showView('slides')">Overview</button>
-      <button class="ghost desktop-only" onclick="showView('workspace')">Workspace</button>
-      <button class="ghost" onclick="loadDemo()">Try Demo</button>
-      <a class="btn" href="/download/autoca.apk">APK</a>
-      <button class="primary" onclick="showView('workspace')">Open App</button>
-    </nav>
+    <div class="header-right">
+      <span id="accountBadge" class="hide-sm" style="font-size:12px; color:var(--muted); display:none;"></span>
+      <button class="ghost hide-sm" id="btnDemoHeader" onclick="loadDemo()" style="display:none;">Try Demo</button>
+      <a class="btn hide-sm" href="/download/autoca.apk">APK</a>
+      <button class="ghost" id="btnLogout" onclick="logout()" style="display:none;">Log out</button>
+    </div>
   </header>
 
+  <!-- AUTH SCREEN -->
   <section id="authScreen" class="auth-screen">
     <div class="auth-card">
-      <div class="kicker">Your private workspace</div>
-      <h2 id="authTitle" style="margin-top:8px">Log in to AutoCA</h2>
-      <p id="authMessage" class="lead" style="font-size:13px">Sign in to view your own records and history.</p>
+      <div class="kicker">AutoCA v3.0 • Financial Workspace</div>
+      <h2 id="authTitle" style="margin:8px 0 6px;">Log in to AutoCA</h2>
+      <p id="authMessage" style="color:var(--muted); font-size:13px; margin:0 0 16px;">Reconcile invoices, track budgets, and maintain a SHA-256 audit trail.</p>
       <form id="authForm">
-        <input id="authName" autocomplete="name" placeholder="Your name" style="display:none" />
-        <input id="authEmail" type="email" autocomplete="email" placeholder="Email" required />
-        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters to register)" required />
-        <button class="primary" id="authSubmit" type="submit" style="width:100%;margin-top:4px">Log in</button>
+        <input id="authName" autocomplete="name" placeholder="Full name" style="display:none;" />
+        <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required />
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (min 8 chars to register)" required />
+        <button class="primary" id="authSubmit" type="submit" style="width:100%; justify-content:center; padding:11px; margin-top:6px;">Log in</button>
       </form>
-      <p id="authError" style="color:var(--err);min-height:18px;font-size:13px"></p>
-      <button class="ghost" id="authSwitch" onclick="toggleAuthMode()">Need an account? Sign up</button>
+      <p id="authError" style="color:var(--err); min-height:18px; font-size:12px; margin:8px 0;"></p>
+      <button class="ghost" id="authSwitch" onclick="toggleAuthMode()" style="width:100%; justify-content:center;">Need an account? Sign up</button>
     </div>
   </section>
 
-  <main id="slidesView" class="slides">
-    <section class="slide">
-      <div class="kicker">Slide 01 • Financial Workspace</div>
-      <h1>Invoices, tax math, and reconciliation with proof.</h1>
-      <p class="lead">Every upload shows exact row counts, checks subtotal + tax vs. total, saves a SHA-256 audit trail, and finishes with a downloadable report.</p>
-      <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
-        <button class="primary" onclick="showView('workspace')">Enter Workspace</button>
-        <button onclick="loadDemoAndOpen()">Load Sample Data</button>
+  <!-- MAIN APP -->
+  <main id="appShell" class="app-shell">
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+      <button class="tab-btn" data-tab="records" onclick="switchTab('records')">Records</button>
+      <button class="tab-btn" data-tab="budgets" onclick="switchTab('budgets')">Budgets</button>
+      <button class="tab-btn" data-tab="businesses" onclick="switchTab('businesses')">Businesses</button>
+      <button class="tab-btn" data-tab="history" onclick="switchTab('history')">Audit History</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+    </nav>
+
+    <!-- OVERVIEW TAB -->
+    <section id="tab-overview" class="panel active">
+      <div class="grid-4">
+        <div class="card">
+          <div class="metric-label">Total Invoices</div>
+          <div id="mInvoices" class="metric-val">₹0.00</div>
+          <div class="metric-sub" id="mUnmatched">0 unmatched</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Payments Matched</div>
+          <div id="mMatched" class="metric-val">0</div>
+          <div class="metric-sub" id="mPayments">₹0.00 paid</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Money Gap</div>
+          <div id="mGap" class="metric-val">₹0.00</div>
+          <div class="metric-sub">Invoices minus payments</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Net Cashflow</div>
+          <div id="mCashflow" class="metric-val">₹0.00</div>
+          <div class="metric-sub" id="mCashflowSub">In ₹0.00 • Out ₹0.00</div>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone" style="margin-top:14px;">
+        <div style="font-weight:700; font-size:16px;">Upload CSV or TXT Ledger</div>
+        <div style="color:var(--muted); font-size:13px; margin:6px 0 14px;">Drag &amp; drop here, or browse • Auto-maps columns &amp; checks tax math before saving</div>
+        <input id="fileInput" type="file" accept=".csv,.txt" hidden />
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="primary" onclick="document.getElementById('fileInput').click()">Browse CSV / TXT</button>
+          <button onclick="loadDemo()">Load Demo Dataset</button>
+          <button onclick="exportReport()">Export CSV Report</button>
+          <button class="ghost" onclick="checkOcrGuard()">Test OCR Guard (501)</button>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready — upload a CSV/TXT file or load the demo dataset.</span>
+        <span id="statusPill" class="pill warn">READY</span>
+      </div>
+
+      <div id="previewCard" class="card" style="display:none; margin-top:14px;">
+        <div class="card-head">
+          <div>
+            <strong id="previewTitle">Preview</strong>
+            <div id="previewMeta" style="color:var(--muted); font-size:12px;"></div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label class="checkbox-row"><input type="checkbox" id="allowDuplicate" /> Allow duplicate</label>
+            <select id="recordType">
+              <option value="invoices">Save as Invoices</option>
+              <option value="payments">Save as Payments</option>
+              <option value="income">Save as Income</option>
+              <option value="expense">Save as Expense</option>
+            </select>
+            <button class="primary" onclick="savePreview()">Confirm &amp; Save</button>
+            <button class="ghost sm" onclick="cancelPreview()">Cancel</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Invoice</th><th>Vendor</th><th>Category</th><th>Date</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Math</th></tr>
+            </thead>
+            <tbody id="previewBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
-    <section class="slide">
-      <div class="kicker">Slide 02 • Column Mapping &amp; Math</div>
-      <h2>No more blank blocks on messy exports.</h2>
-      <p class="lead">Header aliases map automatically, arithmetic mismatches are flagged before saving, and unconfigured OCR returns an honest 501 instead of silent failure.</p>
+
+    <!-- RECORDS TAB -->
+    <section id="tab-records" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <strong>Saved Records</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="recSearch" placeholder="Search vendor, invoice, ref..." oninput="debouncedLoadRecords()" style="min-width:210px;" />
+            <select id="recFilterType" onchange="loadRecords()">
+              <option value="">All types</option>
+              <option value="invoices">Invoices</option>
+              <option value="payments">Payments</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <button onclick="exportReport()">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Type</th><th>Invoice #</th><th>Vendor</th><th>Category</th><th>Date</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Math</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
-    <section class="slide">
-      <div class="kicker">Slide 03 • Closed-Loop Done Screen</div>
-      <h2>Know when work is finished.</h2>
-      <p class="lead">See matched vs. unmatched bills, money gap, file hash history, and export <code>autoca_reconciliation_report.csv</code> in one click.</p>
-      <div style="margin-top:18px;">
-        <button class="primary" onclick="showView('workspace')">Start Reconciling</button>
+
+    <!-- BUDGETS TAB -->
+    <section id="tab-budgets" class="panel">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><strong>Set Monthly Budget</strong></div>
+        <form id="budgetForm" class="form-row" onsubmit="saveBudget(event)">
+          <div class="field"><label>Month (YYYY-MM)</label><input id="budMonth" placeholder="2026-12" required /></div>
+          <div class="field"><label>Category</label><input id="budCategory" placeholder="e.g. Demo, Travel, Supplies" required /></div>
+          <div class="field"><label>Limit Amount (₹)</label><input id="budLimit" type="number" step="0.01" min="1" placeholder="5000" required /></div>
+          <div class="field" style="justify-content:flex-end;"><button type="submit" class="primary" style="justify-content:center;">Save Budget</button></div>
+        </form>
+      </div>
+      <div class="grid-3" id="budgetsList"></div>
+    </section>
+
+    <!-- BUSINESSES TAB -->
+    <section id="tab-businesses" class="panel">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><strong>Create New Business</strong></div>
+        <form id="bizForm" class="form-row" onsubmit="createBusiness(event)">
+          <div class="field"><label>Business Name</label><input id="bizName" placeholder="Acme Traders" required /></div>
+          <div class="field"><label>GSTIN (optional)</label><input id="bizGstin" placeholder="22AAAAA0000A1Z5" /></div>
+          <div class="field"><label>Address (optional)</label><input id="bizAddress" placeholder="Hyderabad, TS" /></div>
+          <div class="field" style="justify-content:flex-end;"><button type="submit" class="primary" style="justify-content:center;">Create Business</button></div>
+        </form>
+      </div>
+      <div class="grid-3" id="bizList"></div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section id="tab-history" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <strong>File Audit History (SHA-256)</strong>
+          <button class="danger sm" onclick="clearHistory()">Clear History</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File</th><th>Type</th><th>Rows</th><th>SHA-256</th><th>Saved At</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><strong>Profile Information</strong></div>
+          <form onsubmit="updateProfile(event)">
+            <div class="field"><label>Full Name</label><input id="profName" required /></div>
+            <div class="field"><label>Email</label><input id="profEmail" type="email" required /></div>
+            <button type="submit" class="primary">Update Profile</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>Change Password</strong></div>
+          <form onsubmit="changePassword(event)">
+            <div class="field"><label>Current Password</label><input id="pwCurrent" type="password" required /></div>
+            <div class="field"><label>New Password (min 8 chars)</label><input id="pwNew" type="password" minlength="8" required /></div>
+            <button type="submit" class="danger">Change Password</button>
+          </form>
+        </div>
       </div>
     </section>
   </main>
 
-  <section id="workspaceView" class="workspace">
-    <div class="grid-3">
-      <div class="card"><div class="metric-label">Total Invoices</div><div id="mInvoices" class="metric-val">₹0.00</div></div>
-      <div class="card"><div class="metric-label">Payments Matched</div><div id="mMatched" class="metric-val">0</div></div>
-      <div class="card"><div class="metric-label">Money Gap / Review</div><div id="mGap" class="metric-val">₹0.00</div></div>
-    </div>
+  <nav class="bottom-nav">
+    <button class="ghost sm" onclick="switchTab('overview')">Overview</button>
+    <button class="ghost sm" onclick="switchTab('records')">Records</button>
+    <button class="ghost sm" onclick="switchTab('budgets')">Budgets</button>
+    <button class="ghost sm" onclick="switchTab('settings')">Settings</button>
+  </nav>
 
-    <div class="dropzone">
-      <div style="font-weight:700; font-size:16px;">Upload spreadsheet or text PDF</div>
-      <div style="color:var(--muted); font-size:13px; margin:6px 0 14px;">Supports .csv, .xlsx, .pdf • Preview before saving</div>
-      <input id="fileInput" type="file" accept=".csv,.xlsx,.xlsm,.pdf,.txt" hidden />
-      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-        <button class="primary" onclick="document.getElementById('fileInput').click()">Browse files</button>
-        <button onclick="checkOcrGuard()">Test OCR Guard (501)</button>
-        <button onclick="exportReport()">Export Report CSV</button>
-      </div>
-    </div>
-
-    <div id="statusBar" class="status-bar">
-      <span id="statusText">State: Idle — waiting for file or demo data.</span>
-      <span id="statusPill" class="pill warn">READY</span>
-    </div>
-
-    <div id="previewCard" class="card" style="display:none; margin-top:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-        <div>
-          <strong id="previewTitle">Preview</strong>
-          <div id="previewMeta" style="color:var(--muted); font-size:12px;"></div>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <select id="recordType" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
-            <option value="invoices">Save as Invoices</option>
-            <option value="payments">Save as Payments</option>
-          </select>
-          <button class="primary" onclick="savePreview()">Confirm &amp; Save</button>
-        </div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Invoice</th><th>Vendor</th><th>Date</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Math</th></tr></thead>
-          <tbody id="previewBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:14px;">
-      <strong>File Audit History (SHA-256)</strong>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>File</th><th>Type</th><th>Rows</th><th>Hash</th><th>Saved</th></tr></thead>
-          <tbody id="historyBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <div class="bottom-nav">
-    <button class="ghost" onclick="showView('slides')">Slides</button>
-    <button class="ghost" onclick="showView('workspace')">Dashboard</button>
-    <button class="ghost" onclick="document.getElementById('fileInput').click()">Upload</button>
-  </div>
-
-  <div id="doneModal" class="modal-backdrop">
+  <!-- EDIT RECORD MODAL -->
+  <div id="editModal" class="modal-backdrop">
     <div class="modal">
-      <div class="kicker">Reconciliation Complete</div>
-      <h2 id="doneTitle" style="margin-top:6px;">Saved</h2>
-      <p id="doneSummary" class="lead" style="font-size:14px;"></p>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
-        <button class="btn" onclick="exportReport()">Download CSV Report</button>
-        <button class="primary" onclick="closeDoneModal()">Done</button>
+      <div class="card-head">
+        <strong>Edit Record</strong>
+        <button class="ghost sm" onclick="closeEditModal()">✕</button>
       </div>
+      <form onsubmit="submitEditRecord(event)">
+        <input type="hidden" id="editId" />
+        <div class="form-row">
+          <div class="field"><label>Invoice #</label><input id="editInv" /></div>
+          <div class="field"><label>Vendor</label><input id="editVendor" /></div>
+          <div class="field"><label>Category</label><input id="editCategory" /></div>
+          <div class="field"><label>Date</label><input id="editDate" /></div>
+          <div class="field"><label>Subtotal</label><input id="editSubtotal" type="number" step="0.01" /></div>
+          <div class="field"><label>Tax</label><input id="editTax" type="number" step="0.01" /></div>
+          <div class="field"><label>Total</label><input id="editTotal" type="number" step="0.01" /></div>
+          <div class="field"><label>Reference</label><input id="editRef" /></div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+          <button type="button" class="ghost" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="primary">Save Changes</button>
+        </div>
+      </form>
     </div>
   </div>
+
+  <div id="toastWrap"></div>
 
   <script>
     let currentParse = null;
     let authMode = "login";
+    let activeBizId = "";
+    let cachedRecords = [];
+    let searchTimer = null;
     const tokenKey = "autoca_access_token";
     const savedToken = () => localStorage.getItem(tokenKey);
+
+    function toast(msg, type = "info") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    const fmtMoney = (n) => `₹${Number(n || 0).toFixed(2)}`;
+    const bizQuery = () => (activeBizId ? `business_id=${encodeURIComponent(activeBizId)}` : "");
 
     async function apiFetch(url, options = {}) {
       const headers = new Headers(options.headers || {});
@@ -316,9 +543,18 @@
       return fetch(url, { ...options, headers });
     }
 
+    function setStatus(text, pillText, pillClass) {
+      document.getElementById("statusText").textContent = text;
+      const p = document.getElementById("statusPill");
+      p.textContent = pillText;
+      p.className = `pill ${pillClass}`;
+    }
+
+    /* AUTH */
     function showAuth(mode = "login") {
       authMode = mode;
       document.getElementById("authScreen").style.display = "grid";
+      document.getElementById("appShell").classList.remove("active");
       document.getElementById("authTitle").textContent = mode === "register" ? "Create your account" : "Log in to AutoCA";
       document.getElementById("authSubmit").textContent = mode === "register" ? "Create account" : "Log in";
       document.getElementById("authName").style.display = mode === "register" ? "block" : "none";
@@ -326,28 +562,35 @@
       document.getElementById("authSwitch").textContent = mode === "register" ? "Already have an account? Log in" : "Need an account? Sign up";
       document.getElementById("authError").textContent = "";
     }
-
     function toggleAuthMode() { showAuth(authMode === "login" ? "register" : "login"); }
 
-    function showSignedIn(user) {
+    function enterApp(user) {
       document.getElementById("authScreen").style.display = "none";
-      document.getElementById("accountBar").style.display = "flex";
-      document.getElementById("accountName").textContent = user.name || user.email;
-      document.getElementById("headerLogin").style.display = "none";
-      document.getElementById("headerRegister").style.display = "none";
+      document.getElementById("appShell").classList.add("active");
+      document.getElementById("businessSelect").style.display = "";
+      document.getElementById("btnDemoHeader").style.display = "";
+      document.getElementById("btnLogout").style.display = "";
+      const badge = document.getElementById("accountBadge");
+      badge.style.display = "";
+      badge.textContent = user.name || user.email || "Signed in";
+      document.getElementById("budMonth").value = new Date().toISOString().slice(0, 7);
+      loadBusinesses();
+      loadProfile();
+      refreshState();
     }
 
     function logout() {
       localStorage.removeItem(tokenKey);
-      document.getElementById("accountBar").style.display = "none";
-      document.getElementById("headerLogin").style.display = "";
-      document.getElementById("headerRegister").style.display = "";
-      showView("slides");
+      activeBizId = "";
+      document.getElementById("businessSelect").style.display = "none";
+      document.getElementById("btnDemoHeader").style.display = "none";
+      document.getElementById("btnLogout").style.display = "none";
+      document.getElementById("accountBadge").style.display = "none";
       showAuth("login");
     }
 
-    document.getElementById("authForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const body = {
         email: document.getElementById("authEmail").value.trim(),
         password: document.getElementById("authPassword").value,
@@ -356,95 +599,127 @@
         body.name = document.getElementById("authName").value.trim();
         body.role = "user";
       }
-      const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
-      const res = await fetch(endpoint, {
+      const res = await fetch(authMode === "register" ? "/api/auth/register" : "/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
       const data = await res.json();
       if (!res.ok) {
-        document.getElementById("authError").textContent = data.detail || "Could not sign in.";
+        document.getElementById("authError").textContent = data.detail || "Authentication failed.";
         return;
       }
       if (authMode === "register") {
         showAuth("login");
         document.getElementById("authEmail").value = body.email;
-        document.getElementById("authMessage").textContent = "Account created. Log in to open your private workspace.";
+        toast("Account created! Please log in.", "ok");
         return;
       }
       localStorage.setItem(tokenKey, data.access_token);
-      showSignedIn(data.user);
-      showView("workspace");
+      toast(`Welcome back, ${data.user.name}!`, "ok");
+      enterApp(data.user);
     });
 
-    async function exportReport() {
-      const res = await apiFetch("/api/report.csv");
-      if (!res.ok) {
-        setStatus("Could not download report. Please log in again.", "ERROR", "err");
-        return;
-      }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "autoca-report.csv";
-      a.click();
-      URL.revokeObjectURL(url);
+    /* TABS */
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${name}`));
+      if (name === "records") loadRecords();
+      if (name === "budgets") refreshState();
+      if (name === "businesses") loadBusinesses();
+      if (name === "history") refreshState();
+      if (name === "settings") loadProfile();
     }
 
-    function setStatus(text, pillText, pillClass) {
-      document.getElementById("statusText").textContent = text;
-      const pill = document.getElementById("statusPill");
-      pill.textContent = pillText;
-      pill.className = `pill ${pillClass}`;
+    /* STATE & OVERVIEW */
+    async function refreshState() {
+      const q = bizQuery();
+      const res = await apiFetch(`/api/state${q ? "?" + q : ""}`);
+      if (res.status === 401) { logout(); return; }
+      if (!res.ok) return;
+      const data = await res.json();
+      const r = data.reconciliation || {};
+      document.getElementById("mInvoices").textContent = fmtMoney(r.total_invoices_amount);
+      document.getElementById("mUnmatched").textContent = `${r.unmatched_count || 0} unmatched`;
+      document.getElementById("mMatched").textContent = String(r.matched_count || 0);
+      document.getElementById("mPayments").textContent = `${fmtMoney(r.total_payments_amount)} paid`;
+      document.getElementById("mGap").textContent = fmtMoney(r.money_gap);
+      document.getElementById("mCashflow").textContent = fmtMoney(r.net_cashflow);
+      document.getElementById("mCashflowSub").textContent = `In ${fmtMoney(r.income_total)} • Out ${fmtMoney(r.expense_total)}`;
+
+      // Audit History
+      const hb = document.getElementById("historyBody");
+      hb.innerHTML = (data.history || []).map(h => `
+        <tr>
+          <td>${h.filename}</td>
+          <td><span class="pill info">${h.record_type}</span></td>
+          <td>${h.rows_saved}</td>
+          <td><code>${String(h.sha256).slice(0, 12)}</code></td>
+          <td>${String(h.saved_at).slice(0, 19).replace("T", " ")}</td>
+        </tr>
+      `).join("") || '<tr><td colspan="5" class="empty">No files saved yet.</td></tr>';
+
+      // Budgets
+      const bl = document.getElementById("budgetsList");
+      bl.innerHTML = (data.budgets || []).map(b => {
+        const color = b.alert === "EXCEEDED" ? "var(--err)" : (b.alert === "WARN_75" ? "var(--warn)" : "var(--ok)");
+        const pill = b.alert === "EXCEEDED" ? "err" : (b.alert === "WARN_75" ? "warn" : "ok");
+        return `
+          <div class="card">
+            <div class="card-head" style="margin-bottom:6px;">
+              <strong>${b.category}</strong>
+              <span class="pill ${pill}">${b.alert}</span>
+            </div>
+            <div class="metric-label">${b.month} • ${fmtMoney(b.used)} / ${fmtMoney(b.limit)} (${b.pct}%)</div>
+            <div class="progress"><div style="width:${Math.min(b.pct, 100)}%; background:${color};"></div></div>
+          </div>`;
+      }).join("") || '<div class="card empty">No budgets set for this workspace yet.</div>';
     }
 
-    function showView(view) {
-      const isWorkspace = view === "workspace";
-      document.getElementById("slidesView").style.display = isWorkspace ? "none" : "block";
-      document.getElementById("workspaceView").classList.toggle("active", isWorkspace);
-      if (isWorkspace) refreshState();
-    }
+    /* UPLOAD & PARSE */
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    document.getElementById("fileInput").addEventListener("change", e => {
+      if (e.target.files[0]) handleFile(e.target.files[0]);
+      e.target.value = "";
+    });
 
-    document.getElementById("fileInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      setStatus(`File picked: ${file.name} (${(file.size / 1024).toFixed(1)} KB) → Uploading...`, "UPLOADING", "warn");
-
+    async function handleFile(file) {
+      setStatus(`Uploading ${file.name}...`, "UPLOADING", "warn");
       const fd = new FormData();
       fd.append("file", file);
-
       const res = await apiFetch("/api/parse", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) {
         setStatus(`Error (${res.status}): ${data.detail || "Parse failed"}`, "ERROR", "err");
+        toast(data.detail || "Parse failed", "err");
         return;
       }
-
       currentParse = data;
-      setStatus(`Parsed ${data.filename}: ${data.row_count} rows mapped. Review before saving.`, "PREVIEW", "ok");
-      renderPreview(data);
-    });
-
-    function renderPreview(data) {
+      document.getElementById("allowDuplicate").checked = Boolean(data.duplicate_upload);
+      setStatus(`Parsed ${data.filename}: ${data.row_count} rows ready.`, data.duplicate_upload ? "DUPLICATE" : "PREVIEW", data.duplicate_upload ? "warn" : "ok");
       document.getElementById("previewCard").style.display = "block";
       document.getElementById("previewTitle").textContent = `Preview: ${data.filename}`;
       document.getElementById("previewMeta").textContent =
-        `SHA-256: ${data.sha256.slice(0, 16)}… • Unmapped columns: ${(data.unmapped_columns || []).join(", ") || "none"}`;
-
-      const tbody = document.getElementById("previewBody");
-      tbody.innerHTML = data.rows.map(r => `
+        `SHA-256: ${data.sha256.slice(0, 16)}… • Unmapped: ${(data.unmapped_columns || []).join(", ") || "none"}${data.duplicate_upload ? " • Already uploaded before" : ""}`;
+      document.getElementById("previewBody").innerHTML = data.rows.map(r => `
         <tr>
-          <td>${r.invoice_no}</td>
-          <td>${r.vendor}</td>
-          <td>${r.date}</td>
-          <td>₹${Number(r.subtotal).toFixed(2)}</td>
-          <td>₹${Number(r.tax).toFixed(2)}</td>
-          <td>₹${Number(r.total).toFixed(2)}</td>
+          <td>${r.invoice_no}</td><td>${r.vendor}</td><td>${r.category}</td><td>${r.date}</td>
+          <td>${fmtMoney(r.subtotal)}</td><td>${fmtMoney(r.tax)}</td><td>${fmtMoney(r.total)}</td>
           <td><span class="pill ${r.math_flag === "OK" ? "ok" : "warn"}">${r.math_flag}</span></td>
-        </tr>
-      `).join("");
+        </tr>`).join("");
+    }
+
+    function cancelPreview() {
+      currentParse = null;
+      document.getElementById("previewCard").style.display = "none";
+      setStatus("Preview cancelled.", "READY", "warn");
     }
 
     async function savePreview() {
@@ -456,86 +731,255 @@
         body: JSON.stringify({
           record_type: recordType,
           records: currentParse.rows,
+          business_id: activeBizId ? Number(activeBizId) : null,
+          allow_duplicate: document.getElementById("allowDuplicate").checked,
           file_meta: { filename: currentParse.filename, sha256: currentParse.sha256 },
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         setStatus(`Save failed: ${data.detail || "Unknown error"}`, "ERROR", "err");
+        toast(data.detail || "Save failed", "err");
         return;
       }
+      toast(`Saved ${data.saved} rows to ${recordType}!`, "ok");
       setStatus(`Done: ${data.saved} rows saved to ${recordType}.`, "DONE", "ok");
       currentParse = null;
       document.getElementById("previewCard").style.display = "none";
-      applyReconciliation(data.state ? data.state.reconciliation : data.reconciliation);
-      openDoneModal(data.state ? data.state.reconciliation : data.reconciliation);
       refreshState();
     }
 
     async function loadDemo() {
       setStatus("Loading demo dataset...", "LOADING", "warn");
       const res = await apiFetch("/api/demo/load", { method: "POST" });
-      const data = await res.json();
-      applyReconciliation(data.reconciliation);
-      setStatus("Demo loaded: 3 invoices, 2 payments, 1 mismatch flagged.", "DONE", "ok");
+      if (!res.ok) { toast("Could not load demo", "err"); return; }
+      toast("Demo loaded: 3 invoices, 2 payments.", "ok");
+      setStatus("Demo loaded into Personal Workspace.", "DONE", "ok");
       refreshState();
-    }
-
-    async function loadDemoAndOpen() {
-      await loadDemo();
-      showView("workspace");
     }
 
     async function checkOcrGuard() {
       const res = await apiFetch("/api/extract", { method: "POST" });
       const data = await res.json();
-      setStatus(`OCR Guard (${res.status}): ${data.error || data.message}`, "501 GUARD", "warn");
+      setStatus(`OCR Guard (${res.status}): ${data.error || "Not configured"}`, "501 GUARD", "warn");
+      toast(`OCR endpoint returned ${res.status}`, "warn");
     }
 
-    function applyReconciliation(r) {
-      if (!r) return;
-      document.getElementById("mInvoices").textContent = `₹${Number(r.total_invoices_amount || 0).toFixed(2)}`;
-      document.getElementById("mMatched").textContent = String(r.matched_count || 0);
-      document.getElementById("mGap").textContent = `₹${Number(r.money_gap || 0).toFixed(2)} (${r.needs_review_count || 0} rev)`;
+    async function exportReport() {
+      const res = await apiFetch("/api/report.csv");
+      if (!res.ok) { toast("Export failed", "err"); return; }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "autoca-report.csv"; a.click();
+      URL.revokeObjectURL(url);
+      toast("Report downloaded.", "ok");
     }
 
-    function openDoneModal(r) {
-      if (!r) return;
-      document.getElementById("doneTitle").textContent = "Reconciliation Updated";
-      document.getElementById("doneSummary").textContent =
-        `Matched: ${r.matched_count || 0} • Unmatched invoices: ${r.unmatched_count || 0} • Money gap: ₹${Number(r.money_gap || 0).toFixed(2)} • Needs review: ${r.needs_review_count || 0}`;
-      document.getElementById("doneModal").classList.add("open");
+    /* RECORDS CRUD */
+    function debouncedLoadRecords() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadRecords, 260);
     }
 
-    function closeDoneModal() {
-      document.getElementById("doneModal").classList.remove("open");
-    }
-
-    async function refreshState() {
-      const res = await apiFetch("/api/state");
-      if (res.status === 401) { logout(); return; }
+    async function loadRecords() {
+      const params = new URLSearchParams();
+      const s = document.getElementById("recSearch").value.trim();
+      const t = document.getElementById("recFilterType").value;
+      if (s) params.set("search", s);
+      if (t) params.set("record_type", t);
+      if (activeBizId) params.set("business_id", activeBizId);
+      const res = await apiFetch(`/api/records?${params.toString()}`);
       if (!res.ok) return;
-      const data = await res.json();
-      applyReconciliation(data.reconciliation);
-      const hb = document.getElementById("historyBody");
-      hb.innerHTML = (data.history || []).map(h => `
+      cachedRecords = await res.json();
+      const body = document.getElementById("recordsBody");
+      body.innerHTML = cachedRecords.map(r => `
         <tr>
-          <td>${h.filename}</td>
-          <td>${h.record_type}</td>
-          <td>${h.rows_saved}</td>
-          <td><code>${String(h.sha256).slice(0, 12)}</code></td>
-          <td>${String(h.saved_at).slice(0, 19).replace("T", " ")}</td>
+          <td><span class="pill info">${r.record_type}</span></td>
+          <td>${r.invoice_no}</td>
+          <td>${r.vendor}</td>
+          <td>${r.category}</td>
+          <td>${r.date}</td>
+          <td>${fmtMoney(r.subtotal)}</td>
+          <td>${fmtMoney(r.tax)}</td>
+          <td><strong>${fmtMoney(r.total)}</strong></td>
+          <td><span class="pill ${r.math_flag === "OK" ? "ok" : "warn"}">${r.math_flag}</span></td>
+          <td>
+            <button class="sm" onclick="openEditModal(${r.id})">Edit</button>
+            <button class="sm danger" onclick="deleteRecord(${r.id})">Del</button>
+          </td>
         </tr>
-      `).join("") || '<tr><td colspan="5" style="color:var(--muted);">No files saved yet.</td></tr>';
+      `).join("") || '<tr><td colspan="10" class="empty">No matching records found.</td></tr>';
     }
 
+    function openEditModal(id) {
+      const r = cachedRecords.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("editId").value = r.id;
+      document.getElementById("editInv").value = r.invoice_no || "";
+      document.getElementById("editVendor").value = r.vendor || "";
+      document.getElementById("editCategory").value = r.category || "";
+      document.getElementById("editDate").value = r.date || "";
+      document.getElementById("editSubtotal").value = r.subtotal ?? 0;
+      document.getElementById("editTax").value = r.tax ?? 0;
+      document.getElementById("editTotal").value = r.total ?? 0;
+      document.getElementById("editRef").value = r.reference || "";
+      document.getElementById("editModal").classList.add("open");
+    }
+    function closeEditModal() { document.getElementById("editModal").classList.remove("open"); }
+
+    async function submitEditRecord(e) {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const body = {
+        invoice_no: document.getElementById("editInv").value,
+        vendor: document.getElementById("editVendor").value,
+        category: document.getElementById("editCategory").value,
+        date: document.getElementById("editDate").value,
+        subtotal: parseFloat(document.getElementById("editSubtotal").value || 0),
+        tax: parseFloat(document.getElementById("editTax").value || 0),
+        total: parseFloat(document.getElementById("editTotal").value || 0),
+        reference: document.getElementById("editRef").value,
+      };
+      const res = await apiFetch(`/api/records/${id}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      if (!res.ok) { toast("Update failed", "err"); return; }
+      closeEditModal();
+      toast("Record updated.", "ok");
+      loadRecords();
+      refreshState();
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm("Delete this record permanently?")) return;
+      const res = await apiFetch(`/api/records/${id}`, { method: "DELETE" });
+      if (!res.ok) { toast("Delete failed", "err"); return; }
+      toast("Record deleted.", "ok");
+      loadRecords();
+      refreshState();
+    }
+
+    /* BUDGETS */
+    async function saveBudget(e) {
+      e.preventDefault();
+      const body = {
+        month: document.getElementById("budMonth").value.trim(),
+        category: document.getElementById("budCategory").value.trim(),
+        limit_amount: parseFloat(document.getElementById("budLimit").value),
+        business_id: activeBizId ? Number(activeBizId) : null,
+      };
+      const res = await apiFetch("/api/budgets", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      if (!res.ok) { toast("Failed to save budget", "err"); return; }
+      document.getElementById("budCategory").value = "";
+      document.getElementById("budLimit").value = "";
+      toast("Budget saved.", "ok");
+      refreshState();
+    }
+
+    /* BUSINESSES */
+    async function loadBusinesses() {
+      const res = await apiFetch("/api/businesses");
+      if (!res.ok) return;
+      const list = await res.json();
+      const sel = document.getElementById("businessSelect");
+      sel.innerHTML = `<option value="">Personal Workspace</option>` +
+        list.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+      sel.value = activeBizId;
+
+      document.getElementById("bizList").innerHTML = list.map(b => `
+        <div class="card">
+          <div class="card-head" style="margin-bottom:6px;">
+            <strong>${b.name}</strong>
+            <button class="sm" onclick="selectBiz('${b.id}')">${activeBizId === String(b.id) ? "Active" : "Switch"}</button>
+          </div>
+          <div class="metric-label">GSTIN: ${b.gstin || "—"}</div>
+          <div class="metric-sub">${b.address || "No address"}</div>
+        </div>
+      `).join("") || '<div class="card empty">No businesses yet. Create one above!</div>';
+    }
+
+    function selectBiz(id) { activeBizId = id; switchBusiness(); loadBusinesses(); }
+    function switchBusiness() {
+      activeBizId = document.getElementById("businessSelect").value;
+      refreshState();
+      loadRecords();
+      toast(activeBizId ? "Switched business workspace." : "Switched to Personal Workspace.", "info");
+    }
+
+    async function createBusiness(e) {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById("bizName").value.trim(),
+        gstin: document.getElementById("bizGstin").value.trim(),
+        address: document.getElementById("bizAddress").value.trim(),
+      };
+      const res = await apiFetch("/api/businesses", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      if (!res.ok) { toast("Could not create business", "err"); return; }
+      e.target.reset();
+      toast("Business created!", "ok");
+      loadBusinesses();
+    }
+
+    /* HISTORY */
+    async function clearHistory() {
+      if (!confirm("Clear audit log history for this workspace?")) return;
+      const q = bizQuery();
+      const res = await apiFetch(`/api/history${q ? "?" + q : ""}`, { method: "DELETE" });
+      if (!res.ok) { toast("Failed to clear history", "err"); return; }
+      toast("Audit history cleared.", "ok");
+      refreshState();
+    }
+
+    /* SETTINGS */
+    async function loadProfile() {
+      const res = await apiFetch("/api/me");
+      if (!res.ok) return;
+      const u = await res.json();
+      document.getElementById("profName").value = u.name || "";
+      document.getElementById("profEmail").value = u.email || "";
+      document.getElementById("accountBadge").textContent = u.name || u.email;
+    }
+
+    async function updateProfile(e) {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById("profName").value.trim(),
+        email: document.getElementById("profEmail").value.trim(),
+      };
+      const res = await apiFetch("/api/me", {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) { toast(data.detail || "Update failed", "err"); return; }
+      document.getElementById("accountBadge").textContent = data.name;
+      toast("Profile updated!", "ok");
+    }
+
+    async function changePassword(e) {
+      e.preventDefault();
+      const body = {
+        current_password: document.getElementById("pwCurrent").value,
+        new_password: document.getElementById("pwNew").value,
+      };
+      const res = await apiFetch("/api/me/password", {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) { toast(data.detail || "Password change failed", "err"); return; }
+      toast("Password changed! Please log in again.", "ok");
+      logout();
+    }
+
+    /* BOOT */
     if (savedToken()) {
-      apiFetch("/api/state").then(async res => {
+      apiFetch("/api/me").then(async res => {
         if (!res.ok) { logout(); return; }
-        const data = await res.json();
-        showSignedIn({ name: "My account" });
-        applyReconciliation(data.reconciliation);
-        showView("workspace");
+        enterApp(await res.json());
       }).catch(() => logout());
     } else {
       showAuth("login");
