@@ -1,23 +1,125 @@
 import csv
 import hashlib
+import hmac
 import io
 import json
 import os
 import re
+import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    create_engine,
+)
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 BASE_DIR = Path(__file__).resolve().parent
 WEB_INDEX = BASE_DIR / "web" / "index.html"
 APK_PATH = BASE_DIR / "downloads" / "autoca.apk"
 
-app = FastAPI(title="AutoCA", version="2.0.0")
+DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{BASE_DIR / 'autoca.db'}")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://") and "+psycopg" not in DATABASE_URL:
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args=connect_args)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+Base = declarative_base()
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    name = Column(String(120), nullable=False)
+    role = Column(String(32), default="user", nullable=False)  # user | business | ca
+    password_hash = Column(String(255), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+class SessionToken(Base):
+    __tablename__ = "sessions"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    token_hash = Column(String(64), unique=True, index=True, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+
+
+class Business(Base):
+    __tablename__ = "businesses"
+    id = Column(Integer, primary_key=True)
+    owner_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    name = Column(String(160), nullable=False)
+    gstin = Column(String(32), default="")
+    address = Column(Text, default="")
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+class RecordItem(Base):
+    __tablename__ = "records"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    business_id = Column(Integer, ForeignKey("businesses.id"), nullable=True, index=True)
+    record_type = Column(String(24), default="invoices", nullable=False)  # invoices | payments | expense | income
+    invoice_no = Column(String(80), default="")
+    vendor = Column(String(160), default="Unknown Vendor")
+    category = Column(String(80), default="General")
+    date = Column(String(32), default="")
+    subtotal = Column(Float, default=0.0)
+    tax = Column(Float, default=0.0)
+    total = Column(Float, default=0.0)
+    reference = Column(String(120), default="")
+    math_flag = Column(String(24), default="OK")
+    math_note = Column(String(255), default="")
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+class BudgetItem(Base):
+    __tablename__ = "budgets"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    business_id = Column(Integer, ForeignKey("businesses.id"), nullable=True, index=True)
+    month = Column(String(7), nullable=False)  # YYYY-MM
+    category = Column(String(80), nullable=False)
+    limit_amount = Column(Float, nullable=False)
+    __table_args__ = (UniqueConstraint("user_id", "business_id", "month", "category", name="uq_budget_scope"),)
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    business_id = Column(Integer, ForeignKey("businesses.id"), nullable=True, index=True)
+    filename = Column(String(255), nullable=False)
+    sha256 = Column(String(64), index=True, nullable=False)
+    record_type = Column(String(40), nullable=False)
+    rows_saved = Column(Integer, default=0)
+    saved_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="AutoCA", version="3.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -32,22 +134,91 @@ ALIAS_MAP = {
     "subtotal": {"subtotal", "sub_total", "taxable", "taxable_value", "base_amount", "net_amount"},
     "tax": {"tax", "gst", "gst_amount", "igst", "cgst_sgst", "vat"},
     "total": {"total", "grand_total", "invoice_total", "amount", "total_amount", "bill_amount", "value"},
-    "status": {"status", "payment_status", "state"},
+    "category": {"category", "cat", "head", "ledger"},
     "reference": {"reference", "ref", "ref_no", "utr", "payment_ref", "utr_no"},
 }
 
-STATE: Dict[str, Any] = {
-    "invoices": [],
-    "payments": [],
-    "history": [],
-    "last_reconciliation": None,
-}
+
+class RegisterReq(BaseModel):
+    email: str
+    password: str = Field(min_length=8)
+    name: str = "User"
+    role: str = "user"
+
+
+class LoginReq(BaseModel):
+    email: str
+    password: str
+
+
+class BusinessReq(BaseModel):
+    name: str
+    gstin: str = ""
+    address: str = ""
+
+
+class BudgetReq(BaseModel):
+    month: str
+    category: str
+    limit_amount: float = Field(gt=0)
+    business_id: Optional[int] = None
 
 
 class SaveRecordsRequest(BaseModel):
     records: List[Dict[str, Any]]
-    record_type: str = "invoices"  # "invoices" | "payments"
+    record_type: str = "invoices"  # invoices | payments | income | expense
+    business_id: Optional[int] = None
+    allow_duplicate: bool = False
     file_meta: Optional[Dict[str, Any]] = None
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 120_000).hex()
+    return f"{salt}${digest}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        salt, digest = stored.split("$", 1)
+    except ValueError:
+        return False
+    calc = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 120_000).hex()
+    return hmac.compare_digest(calc, digest)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def get_current_user(authorization: Optional[str] = Header(default=None), db: Session = Depends(get_db)) -> User:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    token = authorization.split(" ", 1)[1].strip()
+    sess = db.query(SessionToken).filter(SessionToken.token_hash == hash_token(token)).first()
+    if not sess or sess.expires_at < utc_now():
+        raise HTTPException(status_code=401, detail="Session expired or invalid.")
+    user = db.query(User).filter(User.id == sess.user_id).first()
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found.")
+    return user
+
+
+def verify_business_scope(db: Session, user_id: int, business_id: Optional[int]) -> Optional[int]:
+    if business_id is None:
+        return None
+    biz = db.query(Business).filter(Business.id == business_id, Business.owner_id == user_id).first()
+    if not biz:
+        raise HTTPException(status_code=403, detail="Business not found or not owned by user.")
+    return biz.id
 
 
 def norm_key(raw: str) -> str:
@@ -79,48 +250,44 @@ def parse_num(val: Any) -> Optional[float]:
         return None
 
 
+def is_header_echo(row: Dict[str, Any]) -> bool:
+    inv = str(row.get("invoice_no") or "").strip().lower()
+    vendor = str(row.get("vendor") or "").strip().lower()
+    return inv in {"invoice_no", "invoice_number", "bill_no"} and vendor in {"vendor", "vendor_name", "party", ""}
+
+
 def compute_invoice_row(row: Dict[str, Any], idx: int) -> Dict[str, Any]:
     subtotal = parse_num(row.get("subtotal"))
     tax = parse_num(row.get("tax"))
     total = parse_num(row.get("total"))
-
-    math_flag = "OK"
-    math_note = ""
+    math_flag, math_note = "OK", ""
 
     if subtotal is not None and tax is not None and total is not None:
         expected = round(subtotal + tax, 2)
         if abs(expected - round(total, 2)) > 0.05:
             math_flag = "MISMATCH"
             math_note = f"Expected {expected:.2f} (subtotal+tax), got {total:.2f}"
-    elif subtotal is not None and total is not None and tax is None:
+    elif subtotal is not None and total is not None:
         tax = round(max(0.0, total - subtotal), 2)
-    elif tax is not None and total is not None and subtotal is None:
+    elif tax is not None and total is not None:
         subtotal = round(max(0.0, total - tax), 2)
-    elif subtotal is not None and tax is not None and total is None:
+    elif subtotal is not None and tax is not None:
         total = round(subtotal + tax, 2)
-    elif total is not None and subtotal is None:
-        subtotal = round(total, 2)
-        tax = 0.0
+    elif total is not None:
+        subtotal, tax = round(total, 2), 0.0
     else:
-        subtotal = subtotal or 0.0
-        tax = tax or 0.0
-        total = total or 0.0
-        math_flag = "REVIEW"
-        math_note = "Missing amount fields"
-
-    inv_no = str(row.get("invoice_no") or "").strip() or f"INV-{idx + 1:03d}"
-    vendor = str(row.get("vendor") or "").strip() or "Unknown Vendor"
-    date_str = str(row.get("date") or "").strip() or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    ref = str(row.get("reference") or "").strip()
+        subtotal = tax = total = 0.0
+        math_flag, math_note = "REVIEW", "Missing amount fields"
 
     return {
-        "invoice_no": inv_no,
-        "vendor": vendor,
-        "date": date_str,
+        "invoice_no": str(row.get("invoice_no") or "").strip() or f"INV-{idx + 1:03d}",
+        "vendor": str(row.get("vendor") or "").strip() or "Unknown Vendor",
+        "category": str(row.get("category") or "").strip() or "General",
+        "date": str(row.get("date") or "").strip() or utc_now().strftime("%Y-%m-%d"),
         "subtotal": round(float(subtotal), 2),
         "tax": round(float(tax), 2),
         "total": round(float(total), 2),
-        "reference": ref,
+        "reference": str(row.get("reference") or "").strip(),
         "math_flag": math_flag,
         "math_note": math_note,
     }
@@ -136,141 +303,89 @@ def rows_from_csv(data: bytes) -> Tuple[List[str], List[Dict[str, Any]]]:
             continue
     if text is None:
         raise ValueError("Unsupported CSV text encoding.")
-
-    sample = text[:4096]
     try:
-        dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+        dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t|")
     except csv.Error:
         dialect = csv.excel
-
     reader = csv.DictReader(io.StringIO(text), dialect=dialect)
     headers = reader.fieldnames or []
-    out: List[Dict[str, Any]] = []
-    for r in reader:
-        if not any((v or "").strip() for v in r.values()):
-            continue
-        out.append({(k or "").strip(): (v or "").strip() for k, v in r.items()})
+    out = [{(k or "").strip(): (v or "").strip() for k, v in r.items()} for r in reader if any((v or "").strip() for v in r.values())]
     return headers, out
-
-
-def rows_from_xlsx(data: bytes) -> Tuple[List[str], List[Dict[str, Any]]]:
-    try:
-        import openpyxl  # type: ignore
-    except ImportError as exc:
-        raise ValueError("XLSX support requires openpyxl; export as CSV or install openpyxl.") from exc
-
-    wb = openpyxl.load_workbook(io.BytesIO(data), data_only=True)
-    ws = wb.active
-    rows_iter = list(ws.iter_rows(values_only=True))
-    if not rows_iter:
-        return [], []
-    headers = [str(c).strip() if c is not None else f"col_{i}" for i, c in enumerate(rows_iter[0])]
-    out: List[Dict[str, Any]] = []
-    for raw_row in rows_iter[1:]:
-        if not any(c is not None and str(c).strip() != "" for c in raw_row):
-            continue
-        item = {}
-        for i, h in enumerate(headers):
-            val = raw_row[i] if i < len(raw_row) else ""
-            item[h] = "" if val is None else str(val).strip()
-        out.append(item)
-    return headers, out
-
-
-def rows_from_pdf(data: bytes) -> Tuple[List[str], List[Dict[str, Any]]]:
-    text = ""
-    try:
-        from pypdf import PdfReader  # type: ignore
-
-        reader = PdfReader(io.BytesIO(data))
-        text = "\n".join((p.extract_text() or "") for p in reader.pages)
-    except Exception:
-        pass
-
-    if not text.strip():
-        raise ValueError("PDF has no selectable text layer. Use CSV/XLSX or enter manually (OCR endpoint returns 501).")
-
-    inv_match = re.search(r"(?:invoice\s*(?:no|#|number)?\s*[:\-]?\s*)([A-Z0-9\-_/]+)", text, re.I)
-    total_match = re.search(r"(?:grand\s*total|total|amount\s*due)\s*[:\-]?\s*[₹$€£]?\s*([0-9,]+(?:\.[0-9]{1,2})?)", text, re.I)
-    tax_match = re.search(r"(?:gst|tax)\s*[:\-]?\s*[₹$€£]?\s*([0-9,]+(?:\.[0-9]{1,2})?)", text, re.I)
-    date_match = re.search(r"\b(\d{4}-\d{2}-\d{2}|\d{2}[/-]\d{2}[/-]\d{4})\b", text)
-
-    row = {
-        "invoice_no": inv_match.group(1) if inv_match else "PDF-INV-001",
-        "vendor": "PDF Extracted Vendor",
-        "date": date_match.group(1) if date_match else datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        "tax": tax_match.group(1) if tax_match else "0",
-        "total": total_match.group(1) if total_match else "0",
-    }
-    return ["invoice_no", "vendor", "date", "tax", "total"], [row]
 
 
 def normalize_records(headers: List[str], raw_rows: List[Dict[str, Any]]) -> Tuple[Dict[str, str], List[str], List[Dict[str, Any]]]:
-    mapping: Dict[str, str] = {}
-    unmapped: List[str] = []
-    for h in headers:
-        target = map_header(h)
-        if target:
-            mapping[h] = target
-        else:
-            unmapped.append(h)
-
-    mapped_rows: List[Dict[str, Any]] = []
+    mapping = {h: t for h in headers if (t := map_header(h))}
+    unmapped = [h for h in headers if h not in mapping]
+    rows: List[Dict[str, Any]] = []
     for idx, r in enumerate(raw_rows):
-        item: Dict[str, Any] = {}
-        for k, v in r.items():
-            target = mapping.get(k) or map_header(k)
-            if target:
-                item[target] = v
-        mapped_rows.append(compute_invoice_row(item, idx))
-    return mapping, unmapped, mapped_rows
+        item = {target: v for k, v in r.items() if (target := mapping.get(k) or map_header(k))}
+        if is_header_echo(item):
+            continue
+        rows.append(compute_invoice_row(item, idx))
+    return mapping, unmapped, rows
 
 
-def run_reconciliation() -> Dict[str, Any]:
-    invoices = STATE["invoices"]
-    payments = STATE["payments"]
+def build_state_payload(db: Session, user_id: int, business_id: Optional[int]) -> Dict[str, Any]:
+    q = db.query(RecordItem).filter(RecordItem.user_id == user_id)
+    if business_id is not None:
+        q = q.filter(RecordItem.business_id == business_id)
+    items = q.order_by(RecordItem.id.desc()).all()
 
-    matched: List[Dict[str, Any]] = []
-    unmatched_invoices: List[Dict[str, Any]] = []
-    used_payment_idx = set()
+    invoices = [x for x in items if x.record_type == "invoices"]
+    payments = [x for x in items if x.record_type == "payments"]
+    income = sum(x.total for x in items if x.record_type == "income")
+    expense = sum(x.total for x in items if x.record_type == "expense")
 
+    matched, unmatched = [], []
+    used = set()
     for inv in invoices:
-        found_idx = None
+        hit = None
         for i, pay in enumerate(payments):
-            if i in used_payment_idx:
+            if i in used:
                 continue
-            same_ref = inv.get("reference") and pay.get("reference") and inv["reference"].lower() == pay["reference"].lower()
-            same_inv = inv.get("invoice_no") and pay.get("invoice_no") and inv["invoice_no"].lower() == pay["invoice_no"].lower()
-            close_amt = abs(float(pay.get("total", 0)) - float(inv.get("total", 0))) <= 1.0
-            if same_ref or same_inv or (close_amt and inv.get("vendor", "").lower() == pay.get("vendor", "").lower()):
-                found_idx = i
+            same_ref = inv.reference and pay.reference and inv.reference.lower() == pay.reference.lower()
+            same_inv = inv.invoice_no and pay.invoice_no and inv.invoice_no.lower() == pay.invoice_no.lower()
+            if same_ref or same_inv:
+                hit = i
                 break
-        if found_idx is not None:
-            used_payment_idx.add(found_idx)
-            pay = payments[found_idx]
-            delta = round(float(inv["total"]) - float(pay["total"]), 2)
-            matched.append({"invoice": inv, "payment": pay, "delta": delta})
+        if hit is not None:
+            used.add(hit)
+            matched.append({"invoice_no": inv.invoice_no, "delta": round(inv.total - payments[hit].total, 2)})
         else:
-            unmatched_invoices.append(inv)
+            unmatched.append(inv.invoice_no)
 
-    inv_sum = round(sum(float(x["total"]) for x in invoices), 2)
-    pay_sum = round(sum(float(x["total"]) for x in payments), 2)
-    gap = round(inv_sum - pay_sum, 2)
-    needs_review = sum(1 for x in invoices if x.get("math_flag") != "OK") + len(unmatched_invoices)
+    inv_sum = round(sum(x.total for x in invoices), 2)
+    pay_sum = round(sum(x.total for x in payments), 2)
 
-    summary = {
-        "total_invoices_amount": inv_sum,
-        "total_payments_amount": pay_sum,
-        "money_gap": gap,
-        "matched_count": len(matched),
-        "unmatched_count": len(unmatched_invoices),
-        "needs_review_count": needs_review,
-        "matched": matched,
-        "unmatched_invoices": unmatched_invoices,
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+    budgets = db.query(BudgetItem).filter(BudgetItem.user_id == user_id, BudgetItem.business_id == business_id).all()
+    spend_by_cat: Dict[str, float] = {}
+    for x in items:
+        if x.record_type in {"expense", "invoices"}:
+            spend_by_cat[x.category] = round(spend_by_cat.get(x.category, 0.0) + x.total, 2)
+
+    budget_status = []
+    for b in budgets:
+        used_amt = spend_by_cat.get(b.category, 0.0)
+        pct = round((used_amt / b.limit_amount) * 100, 1) if b.limit_amount else 0.0
+        alert = "EXCEEDED" if pct >= 100 else ("WARN_75" if pct >= 75 else "OK")
+        budget_status.append({"month": b.month, "category": b.category, "limit": b.limit_amount, "used": used_amt, "pct": pct, "alert": alert})
+
+    logs = db.query(AuditLog).filter(AuditLog.user_id == user_id, AuditLog.business_id == business_id).order_by(AuditLog.id.desc()).limit(20).all()
+
+    return {
+        "reconciliation": {
+            "total_invoices_amount": inv_sum,
+            "total_payments_amount": pay_sum,
+            "money_gap": round(inv_sum - pay_sum, 2),
+            "income_total": round(income, 2),
+            "expense_total": round(expense, 2),
+            "net_cashflow": round(income - expense, 2),
+            "matched_count": len(matched),
+            "unmatched_count": len(unmatched),
+        },
+        "budgets": budget_status,
+        "history": [{"filename": l.filename, "sha256": l.sha256, "rows_saved": l.rows_saved, "saved_at": l.saved_at.isoformat()} for l in logs],
     }
-    STATE["last_reconciliation"] = summary
-    return summary
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -283,142 +398,117 @@ def serve_home() -> HTMLResponse:
 @app.get("/download/autoca.apk")
 def download_apk():
     if not APK_PATH.exists():
-        raise HTTPException(status_code=404, detail="APK not found in downloads/autoca.apk")
+        raise HTTPException(status_code=404, detail="APK not found")
     return FileResponse(APK_PATH, media_type="application/vnd.android.package-archive", filename="autoca.apk")
+
+
+@app.post("/api/auth/register")
+def register(req: RegisterReq, db: Session = Depends(get_db)):
+    email = req.email.strip().lower()
+    if db.query(User).filter(User.email == email).first():
+        raise HTTPException(status_code=409, detail="Email already registered.")
+    user = User(email=email, name=req.name.strip() or "User", role=req.role if req.role in {"user", "business", "ca"} else "user", password_hash=hash_password(req.password))
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return {"id": user.id, "email": user.email, "role": user.role}
+
+
+@app.post("/api/auth/login")
+def login(req: LoginReq, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == req.email.strip().lower()).first()
+    if not user or not verify_password(req.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid credentials.")
+    raw_token = secrets.token_urlsafe(32)
+    expires = utc_now().replace(microsecond=0)
+    from datetime import timedelta
+    db.add(SessionToken(user_id=user.id, token_hash=hash_token(raw_token), expires_at=expires + timedelta(days=7)))
+    db.commit()
+    return {"access_token": raw_token, "token_type": "bearer", "user": {"id": user.id, "email": user.email, "name": user.name, "role": user.role}}
+
+
+@app.post("/api/businesses")
+def create_business(req: BusinessReq, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    biz = Business(owner_id=user.id, name=req.name.strip(), gstin=req.gstin.strip(), address=req.address.strip())
+    db.add(biz)
+    db.commit()
+    db.refresh(biz)
+    return {"id": biz.id, "name": biz.name, "gstin": biz.gstin}
+
+
+@app.get("/api/businesses")
+def list_businesses(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    rows = db.query(Business).filter(Business.owner_id == user.id).all()
+    return [{"id": b.id, "name": b.name, "gstin": b.gstin, "address": b.address} for b in rows]
+
+
+@app.post("/api/budgets")
+def upsert_budget(req: BudgetReq, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    biz_id = verify_business_scope(db, user.id, req.business_id)
+    row = db.query(BudgetItem).filter(BudgetItem.user_id == user.id, BudgetItem.business_id == biz_id, BudgetItem.month == req.month, BudgetItem.category == req.category).first()
+    if row:
+        row.limit_amount = req.limit_amount
+    else:
+        row = BudgetItem(user_id=user.id, business_id=biz_id, month=req.month, category=req.category.strip(), limit_amount=req.limit_amount)
+        db.add(row)
+    db.commit()
+    return {"status": "saved", "category": row.category, "limit_amount": row.limit_amount}
+
+
+@app.post("/api/parse")
+async def parse_file(file: UploadFile = File(...), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    sha256 = hashlib.sha256(data).hexdigest()
+    ext = Path(file.filename or "upload").suffix.lower()
+    if ext not in {".csv", ".txt"}:
+        raise HTTPException(status_code=415, detail="Use CSV/TXT for batch parse.")
+    headers, raw_rows = rows_from_csv(data)
+    mapping, unmapped, rows = normalize_records(headers, raw_rows)
+    duplicate = db.query(AuditLog).filter(AuditLog.user_id == user.id, AuditLog.sha256 == sha256).first() is not None
+    return {"filename": file.filename, "sha256": sha256, "duplicate_upload": duplicate, "mapping": mapping, "unmapped_columns": unmapped, "row_count": len(rows), "rows": rows}
+
+
+@app.post("/api/records/save")
+def save_records(payload: SaveRecordsRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not payload.records:
+        raise HTTPException(status_code=400, detail="Cannot save 0 mapped rows.")
+    biz_id = verify_business_scope(db, user.id, payload.business_id)
+    meta = payload.file_meta or {}
+    sha = str(meta.get("sha256") or "manual")
+    if sha != "manual" and not payload.allow_duplicate:
+        if db.query(AuditLog).filter(AuditLog.user_id == user.id, AuditLog.business_id == biz_id, AuditLog.sha256 == sha).first():
+            raise HTTPException(status_code=409, detail="Duplicate file hash already saved for this workspace.")
+
+    rec_type = payload.record_type if payload.record_type in {"invoices", "payments", "income", "expense"} else "invoices"
+    computed = [compute_invoice_row(r, i) for i, r in enumerate(payload.records)]
+    for c in computed:
+        db.add(RecordItem(user_id=user.id, business_id=biz_id, record_type=rec_type, **c))
+    db.add(AuditLog(user_id=user.id, business_id=biz_id, filename=str(meta.get("filename") or "manual_entry"), sha256=sha, record_type=rec_type, rows_saved=len(computed)))
+    db.commit()
+    return {"saved": len(computed), "state": build_state_payload(db, user.id, biz_id)}
+
+
+@app.delete("/api/history")
+def clear_history(business_id: Optional[int] = None, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    biz_id = verify_business_scope(db, user.id, business_id)
+    db.query(AuditLog).filter(AuditLog.user_id == user.id, AuditLog.business_id == biz_id).delete()
+    db.commit()
+    return {"status": "cleared"}
+
+
+@app.get("/api/state")
+def get_state(business_id: Optional[int] = None, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    biz_id = verify_business_scope(db, user.id, business_id)
+    return build_state_payload(db, user.id, biz_id)
 
 
 @app.post("/api/extract")
 async def extract_ocr_guard():
-    return JSONResponse(
-        status_code=501,
-        content={
-            "error": "OCR_NOT_CONFIGURED",
-            "message": "Server-side OCR is not enabled yet. Upload CSV/XLSX/text PDF or enter invoice fields manually.",
-        },
-    )
-
-
-@app.post("/api/parse")
-async def parse_file(file: UploadFile = File(...)):
-    data = await file.read()
-    if not data:
-        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
-
-    sha256 = hashlib.sha256(data).hexdigest()
-    filename = file.filename or "upload"
-    ext = Path(filename).suffix.lower()
-
-    try:
-        if ext in (".csv", ".txt"):
-            headers, raw_rows = rows_from_csv(data)
-        elif ext in (".xlsx", ".xlsm"):
-            headers, raw_rows = rows_from_xlsx(data)
-        elif ext == ".pdf":
-            headers, raw_rows = rows_from_pdf(data)
-        else:
-            raise HTTPException(status_code=415, detail=f"Unsupported format '{ext}'. Use CSV, XLSX, or PDF.")
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-
-    mapping, unmapped, rows = normalize_records(headers, raw_rows)
-    return {
-        "filename": filename,
-        "sha256": sha256,
-        "headers": headers,
-        "mapping": mapping,
-        "unmapped_columns": unmapped,
-        "row_count": len(rows),
-        "rows": rows,
-    }
-
-
-@app.post("/api/records/save")
-def save_records(payload: SaveRecordsRequest):
-    computed = [compute_invoice_row(r, i) for i, r in enumerate(payload.records)]
-    target_key = "payments" if payload.record_type == "payments" else "invoices"
-    STATE[target_key].extend(computed)
-
-    meta = payload.file_meta or {}
-    STATE["history"].insert(
-        0,
-        {
-            "filename": meta.get("filename", "manual_entry"),
-            "sha256": meta.get("sha256", "manual"),
-            "record_type": target_key,
-            "rows_saved": len(computed),
-            "saved_at": datetime.now(timezone.utc).isoformat(),
-        },
-    )
-    recon = run_reconciliation()
-    return {"saved": len(computed), "record_type": target_key, "reconciliation": recon}
-
-
-@app.post("/api/demo/load")
-def load_demo_data():
-    STATE["invoices"] = [
-        compute_invoice_row({"invoice_no": "INV-101", "vendor": "Apex Cloud India", "date": "2026-12-01", "subtotal": 10000, "tax": 1800, "total": 11800, "reference": "UTR-901"}, 0),
-        compute_invoice_row({"invoice_no": "INV-102", "vendor": "Bharat Logistics", "date": "2026-12-04", "subtotal": 5000, "tax": 900, "total": 6200, "reference": "UTR-902"}, 1),
-        compute_invoice_row({"invoice_no": "INV-103", "vendor": "Kaveri Stationery", "date": "2026-12-08", "subtotal": 2200, "tax": 396, "total": 2596, "reference": "UTR-903"}, 2),
-    ]
-    STATE["payments"] = [
-        compute_invoice_row({"invoice_no": "INV-101", "vendor": "Apex Cloud India", "date": "2026-12-02", "total": 11800, "reference": "UTR-901"}, 0),
-        compute_invoice_row({"invoice_no": "INV-103", "vendor": "Kaveri Stationery", "date": "2026-12-09", "total": 2596, "reference": "UTR-903"}, 1),
-    ]
-    STATE["history"].insert(
-        0,
-        {
-            "filename": "demo_pack_dec2026.csv",
-            "sha256": "demo-sha256",
-            "record_type": "invoices+payments",
-            "rows_saved": 5,
-            "saved_at": datetime.now(timezone.utc).isoformat(),
-        },
-    )
-    recon = run_reconciliation()
-    return {"status": "loaded", "reconciliation": recon}
-
-
-@app.get("/api/state")
-def get_state():
-    recon = STATE["last_reconciliation"] or run_reconciliation()
-    return {
-        "invoices": STATE["invoices"],
-        "payments": STATE["payments"],
-        "history": STATE["history"][:20],
-        "reconciliation": recon,
-    }
-
-
-@app.get("/api/report.csv")
-def export_report_csv():
-    recon = STATE["last_reconciliation"] or run_reconciliation()
-    buf = io.StringIO()
-    writer = csv.writer(buf)
-    writer.writerow(["invoice_no", "vendor", "date", "subtotal", "tax", "total", "math_flag", "match_status", "math_note"])
-
-    matched_nos = {m["invoice"]["invoice_no"] for m in recon["matched"]}
-    for inv in STATE["invoices"]:
-        status = "MATCHED" if inv["invoice_no"] in matched_nos else "UNMATCHED"
-        writer.writerow([
-            inv["invoice_no"],
-            inv["vendor"],
-            inv["date"],
-            inv["subtotal"],
-            inv["tax"],
-            inv["total"],
-            inv["math_flag"],
-            status,
-            inv["math_note"],
-        ])
-
-    return PlainTextResponse(
-        content=buf.getvalue(),
-        media_type="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="autoca_reconciliation_report.csv"'},
-    )
+    return JSONResponse(status_code=501, content={"error": "OCR_NOT_CONFIGURED"})
 
 
 if __name__ == "__main__":
     import uvicorn
-
     uvicorn.run("autoca:app", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")), reload=True)
