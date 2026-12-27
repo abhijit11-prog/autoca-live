@@ -385,6 +385,26 @@
       box-shadow: 0 24px 60px rgba(0,0,0,0.55);
     }
 
+    /* Result Popup Modal */
+    .result-modal-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 22px; font-weight: 800;
+      margin: 0 auto 12px;
+    }
+    .result-modal-icon.ok { background: rgba(34,197,94,0.16); color: var(--ok); }
+    .result-modal-icon.warn { background: rgba(245,158,11,0.16); color: var(--warn); }
+    .result-modal-icon.err { background: rgba(239,68,68,0.16); color: var(--err); }
+    .result-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin: 14px 0;
+    }
+    .r-stat {
+      background: rgba(5, 11, 22, 0.65); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; text-align: center;
+    }
+    .r-stat b { display: block; font-size: 18px; }
+    .r-stat span { font-size: 11px; color: var(--muted); }
+
     /* Toast */
     #toastWrap {
       position: fixed; right: 16px; bottom: 20px; z-index: 80;
@@ -423,7 +443,7 @@
 
   <header>
     <div class="header-left">
-      <div class="brand">
+      <div class="brand" onclick="openCoverPage()" style="cursor:pointer;" title="Go to Cover Page">
         <div class="mark">AC</div>
         <span>AutoCA</span>
       </div>
@@ -433,6 +453,7 @@
     </div>
     <div class="header-right">
       <span id="accountBadge" class="hide-sm" style="font-size:12px; color:var(--muted); display:none;"></span>
+      <button class="ghost" onclick="openCoverPage()">Cover</button>
       <button class="ghost hide-sm" id="btnDemoHeader" onclick="loadDemo()" style="display:none;">Try Demo</button>
       <a class="btn hide-sm" href="/download/autoca.apk">APK</a>
       <button class="ghost" id="btnLogout" onclick="logout()" style="display:none;">Log out</button>
@@ -724,6 +745,7 @@
   </main>
 
   <nav class="bottom-nav">
+    <button class="ghost sm" onclick="openCoverPage()">Cover</button>
     <button class="ghost sm" onclick="switchTab('overview')">Overview</button>
     <button class="ghost sm" onclick="switchTab('records')">Records</button>
     <button class="ghost sm" onclick="switchTab('budgets')">Budgets</button>
@@ -754,6 +776,23 @@
           <button type="submit" class="primary">Save Changes</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- SMART MATCH / MISMATCH / ERROR POPUP -->
+  <div id="resultModal" class="modal-backdrop">
+    <div class="modal" style="text-align:center; max-width:440px;">
+      <div id="rmIcon" class="result-modal-icon ok">✓</div>
+      <h3 id="rmTitle" style="margin:0 0 6px;">Audit Complete</h3>
+      <p id="rmMsg" style="color:var(--muted); font-size:13px; margin:0;"></p>
+      <div id="rmStats" class="result-stats" style="display:none;">
+        <div class="r-stat"><b id="rmMatched" style="color:var(--ok);">0</b><span>Matched</span></div>
+        <div class="r-stat"><b id="rmMismatch" style="color:var(--warn);">0</b><span>Mismatched</span></div>
+        <div class="r-stat"><b id="rmTotal">0</b><span>Total Rows</span></div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+        <button class="primary" onclick="closeResultModal()">Got it</button>
+      </div>
     </div>
   </div>
 
@@ -793,7 +832,36 @@
       p.className = `pill ${pillClass}`;
     }
 
+    /* RESULT POPUP */
+    function showResultPopup({ type = "ok", title, message, matched = 0, mismatched = 0, total = 0, showStats = false }) {
+      const icon = document.getElementById("rmIcon");
+      icon.className = `result-modal-icon ${type}`;
+      icon.textContent = type === "ok" ? "✓" : type === "warn" ? "!" : "✕";
+      document.getElementById("rmTitle").textContent = title;
+      document.getElementById("rmMsg").textContent = message;
+      const stats = document.getElementById("rmStats");
+      if (showStats) {
+        stats.style.display = "grid";
+        document.getElementById("rmMatched").textContent = matched;
+        document.getElementById("rmMismatch").textContent = mismatched;
+        document.getElementById("rmTotal").textContent = total;
+      } else {
+        stats.style.display = "none";
+      }
+      document.getElementById("resultModal").classList.add("open");
+    }
+
+    function closeResultModal() {
+      document.getElementById("resultModal").classList.remove("open");
+    }
+
     /* COVER PAGE */
+    function openCoverPage() {
+      const cp = document.getElementById("coverPage");
+      if (cp) cp.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function setCoverAccent(border, glow, label) {
       const card = document.getElementById("coverCard");
       if (!card) return;
@@ -1004,6 +1072,11 @@
       if (!res.ok) {
         setStatus(`Error (${res.status}): ${data.detail || "Parse failed"}`, "ERROR", "err");
         toast(data.detail || "Parse failed", "err");
+        showResultPopup({
+          type: "err",
+          title: "Upload Error",
+          message: data.detail || "Could not parse the uploaded file.",
+        });
         return;
       }
       currentParse = data;
@@ -1019,6 +1092,22 @@
           <td>${fmtMoney(r.subtotal)}</td><td>${fmtMoney(r.tax)}</td><td>${fmtMoney(r.total)}</td>
           <td><span class="pill ${r.math_flag === "OK" ? "ok" : "warn"}">${r.math_flag}</span></td>
         </tr>`).join("");
+
+      const okCount = (data.rows || []).filter(r => r.math_flag === "OK").length;
+      const badCount = (data.rows || []).length - okCount;
+      showResultPopup({
+        type: data.duplicate_upload ? "warn" : (badCount > 0 ? "warn" : "ok"),
+        title: data.duplicate_upload
+          ? "Duplicate File Detected"
+          : (badCount > 0 ? "Math Mismatch Found" : "All Rows Matched"),
+        message: data.duplicate_upload
+          ? `${data.filename} was already uploaded before. Tick "Allow duplicate" if you still want to save it.`
+          : `${data.filename} parsed. Review the table below before clicking Confirm & Save.`,
+        matched: okCount,
+        mismatched: badCount,
+        total: (data.rows || []).length,
+        showStats: true,
+      });
     }
 
     function cancelPreview() {
@@ -1045,10 +1134,20 @@
       if (!res.ok) {
         setStatus(`Save failed: ${data.detail || "Unknown error"}`, "ERROR", "err");
         toast(data.detail || "Save failed", "err");
+        showResultPopup({
+          type: "err",
+          title: "Save Failed",
+          message: data.detail || "Could not save records.",
+        });
         return;
       }
       toast(`Saved ${data.saved} rows to ${recordType}!`, "ok");
       setStatus(`Done: ${data.saved} rows saved to ${recordType}.`, "DONE", "ok");
+      showResultPopup({
+        type: "ok",
+        title: "Records Saved",
+        message: `Successfully saved ${data.saved} rows to ${recordType}.`,
+      });
       currentParse = null;
       document.getElementById("previewCard").style.display = "none";
       refreshState();
@@ -1057,9 +1156,18 @@
     async function loadDemo() {
       setStatus("Loading demo dataset...", "LOADING", "warn");
       const res = await apiFetch("/api/demo/load", { method: "POST" });
-      if (!res.ok) { toast("Could not load demo", "err"); return; }
+      if (!res.ok) {
+        toast("Could not load demo", "err");
+        showResultPopup({ type: "err", title: "Demo Failed", message: "Could not load the demo dataset." });
+        return;
+      }
       toast("Demo loaded: 3 invoices, 2 payments.", "ok");
       setStatus("Demo loaded into Personal Workspace.", "DONE", "ok");
+      showResultPopup({
+        type: "ok",
+        title: "Demo Loaded",
+        message: "Loaded 3 sample invoices and 2 payments into your Personal Workspace.",
+      });
       refreshState();
     }
 
@@ -1068,6 +1176,11 @@
       const data = await res.json();
       setStatus(`OCR Guard (${res.status}): ${data.error || "Not configured"}`, "501 GUARD", "warn");
       toast(`OCR endpoint returned ${res.status}`, "warn");
+      showResultPopup({
+        type: "warn",
+        title: `OCR Guard (${res.status})`,
+        message: data.error || "OCR extraction is not configured on this server.",
+      });
     }
 
     async function exportReport() {
