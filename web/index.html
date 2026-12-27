@@ -1,290 +1,545 @@
-<!doctype html>\u{D}\u{A}<html lang="en">\u{D}\u{A}<head>\u{D}\u{A} <meta charset="utf-8" />\u{D}\u
- {A} <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />\
- u{D}\u{A} <title>AutoCA \u{2014} Financial Reconciliation Workspace</title>\u{D}\u{A} <link re
- l="preconnect" href="https://fonts.googleapis.com" />\u{D}\u{A} <link rel="preconnect" href="ht
- tps://fonts.gstatic.com" crossorigin />\u{D}\u{A} <link href="https://fonts.googleapis.com/css2
- ?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />\u{D}\u{A} <sty
- le>\u{D}\u{A} :root {\u{D}\u{A} --bg: #070F1F;\u{D}\u{A} --surface: rgba(18, 36, 61
- , 0.78);\u{D}\u{A} --surface-solid: #12243D;\u{D}\u{A} --border: rgba(154, 174, 201, 0
- .22);\u{D}\u{A} --primary: #2878FF;\u{D}\u{A} --cyan: #27D5F5;\u{D}\u{A} --text: 
- #F3F7FF;\u{D}\u{A} --muted: #9AAEC9;\u{D}\u{A} --ok: #22C55E;\u{D}\u{A} --warn: #
- F59E0B;\u{D}\u{A} --err: #EF4444;\u{D}\u{A} --safe-top: env(safe-area-inset-top, 0px);
- \u{D}\u{A} --safe-bottom: env(safe-area-inset-bottom, 0px);\u{D}\u{A} }\u{D}\u{A}\u{D}\u
- {A} * { box-sizing: border-box; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }\u{
- D}\u{A} html, body {\u{D}\u{A} margin: 0;\u{D}\u{A} background: var(--bg);\u{D}\u{A
- } color: var(--text);\u{D}\u{A} font-variant-numeric: tabular-nums;\u{D}\u{A} scr
- oll-behavior: smooth;\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A} .glow {\u{D}\u{A} position: fix
- ed;\u{D}\u{A} inset: -20% 0 auto 0;\u{D}\u{A} height: 460px;\u{D}\u{A} pointer-ev
- ents: none;\u{D}\u{A} background: radial-gradient(circle at 50% 20%, rgba(40,120,255,0.24),
- rgba(39,213,245,0.08) 45%, transparent 72%);\u{D}\u{A} z-index: 0;\u{D}\u{A} }\u{D}\u{A
- }\u{D}\u{A} header {\u{D}\u{A} position: sticky;\u{D}\u{A} top: 0;\u{D}\u{A} z
- -index: 20;\u{D}\u{A} padding: calc(12px + var(--safe-top)) 18px 12px;\u{D}\u{A} displ
- ay: flex;\u{D}\u{A} align-items: center;\u{D}\u{A} justify-content: space-between;\u{D
- }\u{A} gap: 12px;\u{D}\u{A} background: rgba(7, 15, 31, 0.85);\u{D}\u{A} backdrop
- -filter: blur(14px);\u{D}\u{A} border-bottom: 1px solid var(--border);\u{D}\u{A} }\u{D}\
- u{A}\u{D}\u{A} .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; lett
- er-spacing: -0.02em; }\u{D}\u{A} .mark {\u{D}\u{A} width: 34px; height: 34px; border-rad
- ius: 10px;\u{D}\u{A} display: grid; place-items: center;\u{D}\u{A} background: #0B192E
- ; border: 1px solid var(--border); color: #fff; font-weight: 700;\u{D}\u{A} }\u{D}\u{A}\u{D}\
- u{A} nav { display: flex; gap: 8px; flex-wrap: wrap; }\u{D}\u{A} button, .btn {\u{D}\u{A} 
- appearance: none; border: 1px solid var(--border); background: var(--surface-solid);\u{D}\u
- {A} color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weigh
- t: 600;\u{D}\u{A} cursor: pointer; text-decoration: none; transition: transform 160ms ease,
- border-color 160ms ease, background 160ms ease;\u{D}\u{A} }\u{D}\u{A} button:active, .btn
- :active { transform: scale(0.97); }\u{D}\u{A} button.primary { background: var(--primary); bo
- rder-color: var(--primary); color: #fff; }\u{D}\u{A} button.ghost { background: transparent; 
- }\u{D}\u{A}\u{D}\u{A} /* Portfolio-style scroll slides for intro */\u{D}\u{A} .slides {\u{
- D}\u{A} position: relative; z-index: 1;\u{D}\u{A} height: calc(100dvh - 64px);\u{D}\u{
- A} overflow-y: auto;\u{D}\u{A} scroll-snap-type: y mandatory;\u{D}\u{A} }\u{D}\u{A}
- .slide {\u{D}\u{A} min-height: calc(100dvh - 64px);\u{D}\u{A} scroll-snap-align: s
- tart;\u{D}\u{A} display: flex; flex-direction: column; justify-content: center;\u{D}\u{A} 
- padding: 36px 20px;\u{D}\u{A} max-width: 980px; margin: 0 auto;\u{D}\u{A} }\u{D}\u{A
- } .kicker { color: var(--cyan); font-size: 12px; font-weight: 600; text-transform: uppercase;
- letter-spacing: 0.08em; }\u{D}\u{A} h1 { font-size: clamp(32px, 6vw, 56px); margin: 10px 0 1
- 4px; line-height: 1.08; letter-spacing: -0.03em; }\u{D}\u{A} h2 { font-size: clamp(22px, 3.6v
- w, 32px); margin: 0 0 10px; letter-spacing: -0.02em; }\u{D}\u{A} p.lead { color: var(--muted)
- ; font-size: 16px; max-width: 62ch; line-height: 1.6; }\u{D}\u{A}\u{D}\u{A} /* Workspace */\u
- {D}\u{A} .workspace {\u{D}\u{A} display: none;\u{D}\u{A} position: relative; z-inde
- x: 1;\u{D}\u{A} max-width: 1120px; margin: 0 auto;\u{D}\u{A} padding: 20px 16px calc(9
- 2px + var(--safe-bottom));\u{D}\u{A} }\u{D}\u{A} .workspace.active { display: block; anima
- tion: fadeIn 220ms ease-out; }\u{D}\u{A} @keyframes fadeIn { from { opacity: 0; transform: tr
- anslateY(6px); } to { opacity: 1; transform: none; } }\u{D}\u{A}\u{D}\u{A} .grid-3 { display:
- grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }\u{D}\u{A} .c
- ard {\u{D}\u{A} background: var(--surface); border: 1px solid var(--border);\u{D}\u{A} 
- border-radius: 16px; padding: 16px; backdrop-filter: blur(12px);\u{D}\u{A} }\u{D}\u{A} .m
- etric-label { color: var(--muted); font-size: 12px; }\u{D}\u{A} .metric-val { font-size: 26px
- ; font-weight: 700; margin-top: 6px; }\u{D}\u{A}\u{D}\u{A} .dropzone {\u{D}\u{A} margin-
- top: 14px;\u{D}\u{A} border: 1.5px dashed rgba(39, 213, 245, 0.45);\u{D}\u{A} border-r
- adius: 16px; padding: 24px; text-align: center;\u{D}\u{A} background: rgba(18, 36, 61, 0.45
- );\u{D}\u{A} }\u{D}\u{A} .status-bar {\u{D}\u{A} margin-top: 12px; padding: 12px 14px
- ; border-radius: 12px;\u{D}\u{A} background: rgba(18, 36, 61, 0.9); border: 1px solid var(-
- -border);\u{D}\u{A} display: flex; justify-content: space-between; align-items: center; gap
- : 12px; font-size: 13px;\u{D}\u{A} }\u{D}\u{A} .pill { padding: 3px 8px; border-radius: 99
- 9px; font-size: 11px; font-weight: 700; }\u{D}\u{A} .pill.ok { background: rgba(34,197,94,0.1
- 6); color: var(--ok); }\u{D}\u{A} .pill.warn { background: rgba(245,158,11,0.16); color: var(
- --warn); }\u{D}\u{A} .pill.err { background: rgba(239,68,68,0.16); color: var(--err); }\u{D}\
- u{A}\u{D}\u{A} table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 1
- 3px; }\u{D}\u{A} th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-ali
- gn: left; }\u{D}\u{A} th { color: var(--muted); font-weight: 600; }\u{D}\u{A}\u{D}\u{A} .m
-AutoCA source - web/index.html
- odal-backdrop {\u{D}\u{A} position: fixed; inset: 0; background: rgba(3, 7, 16, 0.72);\u{D}
- \u{A} display: none; place-items: center; z-index: 40; padding: 16px;\u{D}\u{A} }\u{D}\u
- {A} .modal-backdrop.open { display: grid; }\u{D}\u{A} .modal { width: min(560px, 100%); ba
- ckground: var(--surface-solid); border: 1px solid var(--border); border-radius: 18px; padding: 2
- 0px; }\u{D}\u{A} .auth-screen { position:fixed; inset:0; z-index:60; display:grid; place-item
- s:center; padding:18px; background:var(--bg); }\u{D}\u{A} .auth-card { width:min(440px,100%);
- background:var(--surface-solid); border:1px solid var(--border); border-radius:18px; padding:24
- px; }\u{D}\u{A} .auth-card input { display:block; width:100%; margin:10px 0; padding:12px; bo
- rder-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); }\u{D}
- \u{A} #accountBar { display:none; align-items:center; gap:8px; color:var(--muted); font-size:
- 12px; }\u{D}\u{A}\u{D}\u{A} .bottom-nav {\u{D}\u{A} position: fixed; left: 0; right: 0; 
- bottom: 0; z-index: 25;\u{D}\u{A} display: none; justify-content: space-around;\u{D}\u{A} 
- padding: 8px 10px calc(8px + var(--safe-bottom));\u{D}\u{A} background: rgba(7, 15, 31,
- 0.92); backdrop-filter: blur(14px);\u{D}\u{A} border-top: 1px solid var(--border);\u{D}\u{
- A} }\u{D}\u{A} @media (max-width: 760px) {\u{D}\u{A} .workspace.active ~ .bottom-nav 
- { display: flex; }\u{D}\u{A} header nav .desktop-only { display: none; }\u{D}\u{A} }\u{D
- }\u{A} </style>\u{D}\u{A}</head>\u{D}\u{A}<body>\u{D}\u{A} <div class="glow"></div>\u{D}\u{A}\
- u{D}\u{A} <header>\u{D}\u{A} <div class="brand">\u{D}\u{A} <div class="mark">AC</div>\u
- {D}\u{A} <span>AutoCA</span>\u{D}\u{A} </div>\u{D}\u{A} <nav>\u{D}\u{A} <span id
- ="accountBar"><span id="accountName"></span><button onclick="logout()">Log out</button></span>\u
- {D}\u{A} <button id="headerLogin" onclick="showAuth(’login’)">Log in</button>\u{D}\u{A} 
- <button id="headerRegister" class="primary" onclick="showAuth(’register’)">Sign up</button>\u{
- D}\u{A} <button class="ghost desktop-only" onclick="showView(’slides’)">Overview</button>\u
- {D}\u{A} <button class="ghost desktop-only" onclick="showView(’workspace’)">Workspace</butt
- on>\u{D}\u{A} <button class="ghost" onclick="loadDemo()">Try Demo</button>\u{D}\u{A} <
- a class="btn" href="/download/autoca.apk">APK</a>\u{D}\u{A} <button class="primary" onclick
- ="showView(’workspace’)">Open App</button>\u{D}\u{A} </nav>\u{D}\u{A} </header>\u{D}\u{A}\u{
- D}\u{A} <section id="authScreen" class="auth-screen">\u{D}\u{A} <div class="auth-card">\u{D}
- \u{A} <div class="kicker">Your private workspace</div>\u{D}\u{A} <h2 id="authTitle" st
- yle="margin-top:8px">Log in to AutoCA</h2>\u{D}\u{A} <p id="authMessage" class="lead" style
- ="font-size:13px">Sign in to view your own records and history.</p>\u{D}\u{A} <form id="aut
- hForm">\u{D}\u{A} <input id="authName" autocomplete="name" placeholder="Your name" style=
- "display:none" />\u{D}\u{A} <input id="authEmail" type="email" autocomplete="email" place
- holder="Email" required />\u{D}\u{A} <input id="authPassword" type="password" autocomplet
- e="current-password" placeholder="Password (at least 8 characters to register)" required />\u{D}
- \u{A} <button class="primary" id="authSubmit" type="submit" style="width:100%;margin-top:
- 4px">Log in</button>\u{D}\u{A} </form>\u{D}\u{A} <p id="authError" style="color:var(--
- err);min-height:18px;font-size:13px"></p>\u{D}\u{A} <button class="ghost" id="authSwitch" o
- nclick="toggleAuthMode()">Need an account? Sign up</button>\u{D}\u{A} </div>\u{D}\u{A} </sec
- tion>\u{D}\u{A}\u{D}\u{A} <main id="slidesView" class="slides">\u{D}\u{A} <section class="sl
- ide">\u{D}\u{A} <div class="kicker">Slide 01 \u{2022} Financial Workspace</div>\u{D}\u{A} 
- <h1>Invoices, tax math, and reconciliation with proof.</h1>\u{D}\u{A} <p class="lead">E
- very upload shows exact row counts, checks subtotal + tax vs. total, saves a SHA-256 audit trail
- , and finishes with a downloadable report.</p>\u{D}\u{A} <div style="display:flex; gap:10px
- ; margin-top:18px; flex-wrap:wrap;">\u{D}\u{A} <button class="primary" onclick="showView(
- ’workspace’)">Enter Workspace</button>\u{D}\u{A} <button onclick="loadDemoAndOpen()">Load
- Sample Data</button>\u{D}\u{A} </div>\u{D}\u{A} </section>\u{D}\u{A} <section class=
- "slide">\u{D}\u{A} <div class="kicker">Slide 02 \u{2022} Column Mapping & Math</div>\u{D}\u
- {A} <h2>No more blank blocks on messy exports.</h2>\u{D}\u{A} <p class="lead">Header a
- liases map automatically, arithmetic mismatches are flagged before saving, and unconfigured OCR 
- returns an honest 501 instead of silent failure.</p>\u{D}\u{A} </section>\u{D}\u{A} <secti
- on class="slide">\u{D}\u{A} <div class="kicker">Slide 03 \u{2022} Closed-Loop Done Screen</
- div>\u{D}\u{A} <h2>Know when work is finished.</h2>\u{D}\u{A} <p class="lead">See matc
- hed vs. unmatched bills, money gap, file hash history, and export <code>autoca_reconciliation_re
- port.csv</code> in one click.</p>\u{D}\u{A} <div style="margin-top:18px;">\u{D}\u{A} 
- <button class="primary" onclick="showView(’workspace’)">Start Reconciling</button>\u{D}\u{A} 
- </div>\u{D}\u{A} </section>\u{D}\u{A} </main>\u{D}\u{A}\u{D}\u{A} <section id="workspace
- View" class="workspace">\u{D}\u{A} <div class="grid-3">\u{D}\u{A} <div class="card"><div
- class="metric-label">Total Invoices</div><div id="mInvoices" class="metric-val">\u{20B9}0.00</d
- iv></div>\u{D}\u{A} <div class="card"><div class="metric-label">Payments Matched</div><div 
- id="mMatched" class="metric-val">0</div></div>\u{D}\u{A} <div class="card"><div class="metr
- ic-label">Money Gap / Review</div><div id="mGap" class="metric-val">\u{20B9}0.00</div></div>\u{D
- }\u{A} </div>\u{D}\u{A}\u{D}\u{A} <div class="dropzone">\u{D}\u{A} <div style="font-w
- eight:700; font-size:16px;">Upload spreadsheet or text PDF</div>\u{D}\u{A} <div style="colo
- r:var(--muted); font-size:13px; margin:6px 0 14px;">Supports .csv, .xlsx, .pdf \u{2022} Preview 
- before saving</div>\u{D}\u{A} <input id="fileInput" type="file" accept=".csv,.xlsx,.xlsm,.p
- df,.txt" hidden />\u{D}\u{A} <div style="display:flex; gap:10px; justify-content:center; fl
- ex-wrap:wrap;">\u{D}\u{A} <button class="primary" onclick="document.getElementById(’fileI
-AutoCA source - web/index.html
- nput’).click()">Browse files</button>\u{D}\u{A} <button onclick="checkOcrGuard()">Test OC
- R Guard (501)</button>\u{D}\u{A} <button onclick="exportReport()">Export Report CSV</butt
- on>\u{D}\u{A} </div>\u{D}\u{A} </div>\u{D}\u{A}\u{D}\u{A} <div id="statusBar" class="
- status-bar">\u{D}\u{A} <span id="statusText">State: Idle \u{2014} waiting for file or demo 
- data.</span>\u{D}\u{A} <span id="statusPill" class="pill warn">READY</span>\u{D}\u{A} </
- div>\u{D}\u{A}\u{D}\u{A} <div id="previewCard" class="card" style="display:none; margin-top:1
- 4px;">\u{D}\u{A} <div style="display:flex; justify-content:space-between; align-items:cente
- r; gap:10px; flex-wrap:wrap;">\u{D}\u{A} <div>\u{D}\u{A} <strong id="previewTitl
- e">Preview</strong>\u{D}\u{A} <div id="previewMeta" style="color:var(--muted); font-siz
- e:12px;"></div>\u{D}\u{A} </div>\u{D}\u{A} <div style="display:flex; gap:8px;">\u{
- D}\u{A} <select id="recordType" style="background:var(--bg); color:var(--text); border:
- 1px solid var(--border); border-radius:8px; padding:6px 10px;">\u{D}\u{A} <option val
- ue="invoices">Save as Invoices</option>\u{D}\u{A} <option value="payments">Save as Pa
- yments</option>\u{D}\u{A} </select>\u{D}\u{A} <button class="primary" onclick=
- "savePreview()">Confirm & Save</button>\u{D}\u{A} </div>\u{D}\u{A} </div>\u{D}\u{A} 
- <div style="overflow-x:auto;">\u{D}\u{A} <table>\u{D}\u{A} <thead><tr><th>I
- nvoice</th><th>Vendor</th><th>Date</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Math</th><
- /tr></thead>\u{D}\u{A} <tbody id="previewBody"></tbody>\u{D}\u{A} </table>\u{D}\
- u{A} </div>\u{D}\u{A} </div>\u{D}\u{A}\u{D}\u{A} <div class="card" style="margin-top:
- 14px;">\u{D}\u{A} <strong>File Audit History (SHA-256)</strong>\u{D}\u{A} <div style="
- overflow-x:auto;">\u{D}\u{A} <table>\u{D}\u{A} <thead><tr><th>File</th><th>Type<
- /th><th>Rows</th><th>Hash</th><th>Saved</th></tr></thead>\u{D}\u{A} <tbody id="historyB
- ody"></tbody>\u{D}\u{A} </table>\u{D}\u{A} </div>\u{D}\u{A} </div>\u{D}\u{A} </s
- ection>\u{D}\u{A}\u{D}\u{A} <div class="bottom-nav">\u{D}\u{A} <button class="ghost" onclick
- ="showView(’slides’)">Slides</button>\u{D}\u{A} <button class="ghost" onclick="showView(’work
- space’)">Dashboard</button>\u{D}\u{A} <button class="ghost" onclick="document.getElementById(
- ’fileInput’).click()">Upload</button>\u{D}\u{A} </div>\u{D}\u{A}\u{D}\u{A} <div id="doneModal"
- class="modal-backdrop">\u{D}\u{A} <div class="modal">\u{D}\u{A} <div class="kicker">Rec
- onciliation Complete</div>\u{D}\u{A} <h2 id="doneTitle" style="margin-top:6px;">Saved</h2>\
- u{D}\u{A} <p id="doneSummary" class="lead" style="font-size:14px;"></p>\u{D}\u{A} <div
- style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">\u{D
- }\u{A} <button class="btn" onclick="exportReport()">Download CSV Report</button>\u{D}\u{A
- } <button class="primary" onclick="closeDoneModal()">Done</button>\u{D}\u{A} </div>\
- u{D}\u{A} </div>\u{D}\u{A} </div>\u{D}\u{A}\u{D}\u{A} <script>\u{D}\u{A} let currentPars
- e = null;\u{D}\u{A} let authMode = "login";\u{D}\u{A} const tokenKey = "autoca_access_toke
- n";\u{D}\u{A} const savedToken = () => localStorage.getItem(tokenKey);\u{D}\u{A}\u{D}\u{A} 
- async function apiFetch(url, options = {}) {\u{D}\u{A} const headers = new Headers(options
- .headers || {});\u{D}\u{A} if (savedToken()) headers.set("Authorization", ‘Bearer ${savedTo
- ken()}‘);\u{D}\u{A} return fetch(url, { ...options, headers });\u{D}\u{A} }\u{D}\u{A}\u{
- D}\u{A} function showAuth(mode = "login") {\u{D}\u{A} authMode = mode;\u{D}\u{A} do
- cument.getElementById("authScreen").style.display = "grid";\u{D}\u{A} document.getElementBy
- Id("authTitle").textContent = mode === "register" ? "Create your account" : "Log in to AutoCA";\
- u{D}\u{A} document.getElementById("authSubmit").textContent = mode === "register" ? "Create
- account" : "Log in";\u{D}\u{A} document.getElementById("authName").style.display = mode ==
- = "register" ? "block" : "none";\u{D}\u{A} document.getElementById("authName").required = m
- ode === "register";\u{D}\u{A} document.getElementById("authSwitch").textContent = mode === 
- "register" ? "Already have an account? Log in" : "Need an account? Sign up";\u{D}\u{A} docu
- ment.getElementById("authError").textContent = "";\u{D}\u{A} }\u{D}\u{A} function toggleAu
- thMode() { showAuth(authMode === "login" ? "register" : "login"); }\u{D}\u{A} function showSi
- gnedIn(user) {\u{D}\u{A} document.getElementById("authScreen").style.display = "none";\u{D}
- \u{A} document.getElementById("accountBar").style.display = "flex";\u{D}\u{A} document
- .getElementById("accountName").textContent = user.name || user.email;\u{D}\u{A} document.ge
- tElementById("headerLogin").style.display = "none";\u{D}\u{A} document.getElementById("head
- erRegister").style.display = "none";\u{D}\u{A} }\u{D}\u{A} function logout() {\u{D}\u{A} 
- localStorage.removeItem(tokenKey);\u{D}\u{A} document.getElementById("accountBar").styl
- e.display = "none";\u{D}\u{A} document.getElementById("headerLogin").style.display = "";\u{
- D}\u{A} document.getElementById("headerRegister").style.display = "";\u{D}\u{A} showVi
- ew("slides"); showAuth("login");\u{D}\u{A} }\u{D}\u{A} document.getElementById("authForm")
- .addEventListener("submit", async (event) => {\u{D}\u{A} event.preventDefault();\u{D}\u{A} 
- const body = { email: document.getElementById("authEmail").value.trim(), password: document
- .getElementById("authPassword").value };\u{D}\u{A} if (authMode === "register") { body.name
- = document.getElementById("authName").value.trim(); body.role = "user"; }\u{D}\u{A} const 
- endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";\u{D}\u{A} co
- nst res = await fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json"}, bo
- dy:JSON.stringify(body) });\u{D}\u{A} const data = await res.json();\u{D}\u{A} if (!re
- s.ok) { document.getElementById("authError").textContent = data.detail || "Could not sign in."; 
- return; }\u{D}\u{A} if (authMode === "register") { showAuth("login"); document.getElementBy
- Id("authEmail").value = body.email; document.getElementById("authMessage").textContent = "Accoun
-AutoCA source - web/index.html
- t created. Log in to open your private workspace."; return; }\u{D}\u{A} localStorage.setIte
- m(tokenKey, data.access_token);\u{D}\u{A} showSignedIn(data.user); showView("workspace");\u
- {D}\u{A} });\u{D}\u{A} async function exportReport() {\u{D}\u{A} const res = await ap
- iFetch("/api/report.csv");\u{D}\u{A} if (!res.ok) { setStatus("Could not download report. P
- lease log in again.", "ERROR", "err"); return; }\u{D}\u{A} const blob = await res.blob(), u
- rl = URL.createObjectURL(blob), a = document.createElement("a");\u{D}\u{A} a.href = url; a.
- download = "autoca-report.csv"; a.click(); URL.revokeObjectURL(url);\u{D}\u{A} }\u{D}\u{A}\u{
- D}\u{A} function setStatus(text, pillText, pillClass) {\u{D}\u{A} document.getElementByI
- d("statusText").textContent = text;\u{D}\u{A} const pill = document.getElementById("statusP
- ill");\u{D}\u{A} pill.textContent = pillText;\u{D}\u{A} pill.className = ‘pill ${pillC
- lass}‘;\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A} function showView(view) {\u{D}\u{A} const isW
- orkspace = view === "workspace";\u{D}\u{A} document.getElementById("slidesView").style.disp
- lay = isWorkspace ? "none" : "block";\u{D}\u{A} document.getElementById("workspaceView").cl
- assList.toggle("active", isWorkspace);\u{D}\u{A} if (isWorkspace) refreshState();\u{D}\u{A}
- }\u{D}\u{A}\u{D}\u{A} document.getElementById("fileInput").addEventListener("change", asy
- nc (e) => {\u{D}\u{A} const file = e.target.files[0];\u{D}\u{A} if (!file) return;\u{D
- }\u{A} setStatus(‘File picked: ${file.name} (${(file.size / 1024).toFixed(1)} KB) \u{2192} 
- Uploading...‘, "UPLOADING", "warn");\u{D}\u{A}\u{D}\u{A} const fd = new FormData();\u{D}\u{
- A} fd.append("file", file);\u{D}\u{A}\u{D}\u{A} const res = await apiFetch("/api/parse
- ", { method: "POST", body: fd });\u{D}\u{A} const data = await res.json();\u{D}\u{A} i
- f (!res.ok) {\u{D}\u{A} setStatus(‘Error (${res.status}): ${data.detail || "Parse failed"
- }‘, "ERROR", "err");\u{D}\u{A} return;\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A} currentP
- arse = data;\u{D}\u{A} setStatus(‘Parsed ${data.filename}: ${data.row_count} rows mapped. R
- eview before saving.‘, "PREVIEW", "ok");\u{D}\u{A} renderPreview(data);\u{D}\u{A} });\u{
- D}\u{A}\u{D}\u{A} function renderPreview(data) {\u{D}\u{A} document.getElementById("prev
- iewCard").style.display = "block";\u{D}\u{A} document.getElementById("previewTitle").textCo
- ntent = ‘Preview: ${data.filename}‘;\u{D}\u{A} document.getElementById("previewMeta").textC
- ontent =\u{D}\u{A} ‘SHA-256: ${data.sha256.slice(0, 16)}\u{2026} \u{2022} Unmapped column
- s: ${data.unmapped_columns.join(", ") || "none"}‘;\u{D}\u{A}\u{D}\u{A} const tbody = docume
- nt.getElementById("previewBody");\u{D}\u{A} tbody.innerHTML = data.rows.map(r => ‘\u{D}\u{A
- } <tr>\u{D}\u{A} <td>${r.invoice_no}</td>\u{D}\u{A} <td>${r.vendor}</td
- >\u{D}\u{A} <td>${r.date}</td>\u{D}\u{A} <td>\u{20B9}${Number(r.subtotal).toFi
- xed(2)}</td>\u{D}\u{A} <td>\u{20B9}${Number(r.tax).toFixed(2)}</td>\u{D}\u{A} 
- <td>\u{20B9}${Number(r.total).toFixed(2)}</td>\u{D}\u{A} <td><span class="pill ${r.math
- _flag === "OK" ? "ok" : "warn"}">${r.math_flag}</span></td>\u{D}\u{A} </tr>\u{D}\u{A} 
- ‘).join("");\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A} async function savePreview() {\u{D}\u{A} 
- if (!currentParse) return;\u{D}\u{A} const recordType = document.getElementById("recordT
- ype").value;\u{D}\u{A} const res = await apiFetch("/api/records/save", {\u{D}\u{A} m
- ethod: "POST",\u{D}\u{A} headers: { "Content-Type": "application/json" },\u{D}\u{A} 
- body: JSON.stringify({\u{D}\u{A} record_type: recordType,\u{D}\u{A} records:
- currentParse.rows,\u{D}\u{A} file_meta: { filename: currentParse.filename, sha256: cur
- rentParse.sha256 },\u{D}\u{A} }),\u{D}\u{A} });\u{D}\u{A} const data = await re
- s.json();\u{D}\u{A} if (!res.ok) {\u{D}\u{A} setStatus(‘Save failed: ${data.detail |
- | "Unknown error"}‘, "ERROR", "err");\u{D}\u{A} return;\u{D}\u{A} }\u{D}\u{A} s
- etStatus(‘Done: ${data.saved} rows saved to ${recordType}.‘, "DONE", "ok");\u{D}\u{A} docum
- ent.getElementById("previewCard").style.display = "none";\u{D}\u{A} currentParse = null;\u{
- D}\u{A} applyReconciliation(data.reconciliation);\u{D}\u{A} openDoneModal(data.reconci
- liation);\u{D}\u{A} refreshState();\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A} async function lo
- adDemo() {\u{D}\u{A} setStatus("Loading demo dataset...", "LOADING", "warn");\u{D}\u{A} 
- const res = await apiFetch("/api/demo/load", { method: "POST" });\u{D}\u{A} const data = 
- await res.json();\u{D}\u{A} applyReconciliation(data.reconciliation);\u{D}\u{A} setSta
- tus("Demo loaded: 3 invoices, 2 payments, 1 mismatch flagged.", "DONE", "ok");\u{D}\u{A} re
- freshState();\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A} async function loadDemoAndOpen() {\u{D}\u{A}
- await loadDemo();\u{D}\u{A} showView("workspace");\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A}
- async function checkOcrGuard() {\u{D}\u{A} const res = await apiFetch("/api/extract", {
- method: "POST" });\u{D}\u{A} const data = await res.json();\u{D}\u{A} setStatus(‘OCR 
- Guard (${res.status}): ${data.message}‘, "501 GUARD", "warn");\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A
- } function applyReconciliation(r) {\u{D}\u{A} document.getElementById("mInvoices").textC
- ontent = ‘\u{20B9}${Number(r.total_invoices_amount || 0).toFixed(2)}‘;\u{D}\u{A} document.g
- etElementById("mMatched").textContent = String(r.matched_count || 0);\u{D}\u{A} document.ge
- tElementById("mGap").textContent = ‘\u{20B9}${Number(r.money_gap || 0).toFixed(2)} (${r.needs_re
- view_count || 0} rev)‘;\u{D}\u{A} }\u{D}\u{A}\u{D}\u{A} function openDoneModal(r) {\u{D}\u
- {A} document.getElementById("doneTitle").textContent = "Reconciliation Updated";\u{D}\u{A} 
- document.getElementById("doneSummary").textContent =\u{D}\u{A} ‘Matched: ${r.matched
- _count} \u{2022} Unmatched invoices: ${r.unmatched_count} \u{2022} Money gap: \u{20B9}${Number(r
- .money_gap).toFixed(2)} \u{2022} Needs review: ${r.needs_review_count}‘;\u{D}\u{A} document
- .getElementById("doneModal").classList.add("open");\u{D}\u{A} }\u{D}\u{A} function closeDo
- neModal() { document.getElementById("doneModal").classList.remove("open"); }\u{D}\u{A}\u{D}\u{A}
-AutoCA source - web/index.html
- async function refreshState() {\u{D}\u{A} const res = await apiFetch("/api/state");\u{D
- }\u{A} if (res.status === 401) { logout(); return; }\u{D}\u{A} if (!res.ok) return;\u{
- D}\u{A} const data = await res.json();\u{D}\u{A} applyReconciliation(data.reconciliati
- on);\u{D}\u{A} const hb = document.getElementById("historyBody");\u{D}\u{A} hb.innerHT
- ML = (data.history || []).map(h => ‘\u{D}\u{A} <tr>\u{D}\u{A} <td>${h.filename}<
- /td>\u{D}\u{A} <td>${h.record_type}</td>\u{D}\u{A} <td>${h.rows_saved}</td>\u{
- D}\u{A} <td><code>${String(h.sha256).slice(0, 12)}</code></td>\u{D}\u{A} <td>$
- {String(h.saved_at).slice(0, 19).replace("T", " ")}</td>\u{D}\u{A} </tr>\u{D}\u{A} ‘
- ).join("") || ‘<tr><td colspan="5" style="color:var(--muted);">No files saved yet.</td></tr>‘;\u
- {D}\u{A} }\u{D}\u{A} if (savedToken()) {\u{D}\u{A} apiFetch("/api/state").then(async 
- res => {\u{D}\u{A} if (!res.ok) { logout(); return; }\u{D}\u{A} const data = await
- res.json(); showSignedIn({name:"My account"}); applyReconciliation(data.reconciliation);\u{D}\u
- {A} showView("workspace");\u{D}\u{A} }).catch(() => logout());\u{D}\u{A} } else s
- howAuth("login");\u{D}\u{A} </script>\u{D}\u{A}</body>\u{D}\u{A}</html>\u{D}\u{A}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AutoCA — Financial Reconciliation Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070F1F;
+      --surface: rgba(18, 36, 61, 0.78);
+      --surface-solid: #12243D;
+      --border: rgba(154, 174, 201, 0.22);
+      --primary: #2878FF;
+      --cyan: #27D5F5;
+      --text: #F3F7FF;
+      --muted: #9AAEC9;
+      --ok: #22C55E;
+      --warn: #F59E0B;
+      --err: #EF4444;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      scroll-behavior: smooth;
+    }
+
+    .glow {
+      position: fixed;
+      inset: -20% 0 auto 0;
+      height: 460px;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 20%, rgba(40,120,255,0.24), rgba(39,213,245,0.08) 45%, transparent 72%);
+      z-index: 0;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(12px + var(--safe-top)) 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(7, 15, 31, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+    .mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: #0B192E; border: 1px solid var(--border); color: #fff; font-weight: 700;
+    }
+
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-solid);
+      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    button:active, .btn:active { transform: scale(0.97); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.ghost { background: transparent; }
+
+    /* Portfolio-style scroll slides for intro */
+    .slides {
+      position: relative; z-index: 1;
+      height: calc(100dvh - 64px);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+    }
+    .slide {
+      min-height: calc(100dvh - 64px);
+      scroll-snap-align: start;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 36px 20px;
+      max-width: 980px; margin: 0 auto;
+    }
+    .kicker { color: var(--cyan); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    h1 { font-size: clamp(32px, 6vw, 56px); margin: 10px 0 14px; line-height: 1.08; letter-spacing: -0.03em; }
+    h2 { font-size: clamp(22px, 3.6vw, 32px); margin: 0 0 10px; letter-spacing: -0.02em; }
+    p.lead { color: var(--muted); font-size: 16px; max-width: 62ch; line-height: 1.6; }
+
+    /* Workspace */
+    .workspace {
+      display: none;
+      position: relative; z-index: 1;
+      max-width: 1120px; margin: 0 auto;
+      padding: 20px 16px calc(92px + var(--safe-bottom));
+    }
+    .workspace.active { display: block; animation: fadeIn 220ms ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; backdrop-filter: blur(12px);
+    }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+
+    .dropzone {
+      margin-top: 14px;
+      border: 1.5px dashed rgba(39, 213, 245, 0.45);
+      border-radius: 16px; padding: 24px; text-align: center;
+      background: rgba(18, 36, 61, 0.45);
+    }
+    .status-bar {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(18, 36, 61, 0.9); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px;
+    }
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill.ok { background: rgba(34,197,94,0.16); color: var(--ok); }
+    .pill.warn { background: rgba(245,158,11,0.16); color: var(--warn); }
+    .pill.err { background: rgba(239,68,68,0.16); color: var(--err); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 7, 16, 0.72);
+      display: none; place-items: center; z-index: 40; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(560px, 100%);
+      background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 60;
+      display: grid; place-items: center; padding: 18px; background: var(--bg);
+    }
+    .auth-card {
+      width: min(440px, 100%);
+      background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px;
+    }
+    .auth-card input {
+      display: block; width: 100%; margin: 10px 0; padding: 12px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    #accountBar { display: none; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      display: none; justify-content: space-around;
+      padding: 8px 10px calc(8px + var(--safe-bottom));
+      background: rgba(7, 15, 31, 0.92); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 760px) {
+      .workspace.active ~ .bottom-nav { display: flex; }
+      header nav .desktop-only { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+
+  <header>
+    <div class="brand">
+      <div class="mark">AC</div>
+      <span>AutoCA</span>
+    </div>
+    <nav>
+      <span id="accountBar"><span id="accountName"></span><button onclick="logout()">Log out</button></span>
+      <button id="headerLogin" onclick="showAuth('login')">Log in</button>
+      <button id="headerRegister" class="primary" onclick="showAuth('register')">Sign up</button>
+      <button class="ghost desktop-only" onclick="showView('slides')">Overview</button>
+      <button class="ghost desktop-only" onclick="showView('workspace')">Workspace</button>
+      <button class="ghost" onclick="loadDemo()">Try Demo</button>
+      <a class="btn" href="/download/autoca.apk">APK</a>
+      <button class="primary" onclick="showView('workspace')">Open App</button>
+    </nav>
+  </header>
+
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="kicker">Your private workspace</div>
+      <h2 id="authTitle" style="margin-top:8px">Log in to AutoCA</h2>
+      <p id="authMessage" class="lead" style="font-size:13px">Sign in to view your own records and history.</p>
+      <form id="authForm">
+        <input id="authName" autocomplete="name" placeholder="Your name" style="display:none" />
+        <input id="authEmail" type="email" autocomplete="email" placeholder="Email" required />
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters to register)" required />
+        <button class="primary" id="authSubmit" type="submit" style="width:100%;margin-top:4px">Log in</button>
+      </form>
+      <p id="authError" style="color:var(--err);min-height:18px;font-size:13px"></p>
+      <button class="ghost" id="authSwitch" onclick="toggleAuthMode()">Need an account? Sign up</button>
+    </div>
+  </section>
+
+  <main id="slidesView" class="slides">
+    <section class="slide">
+      <div class="kicker">Slide 01 • Financial Workspace</div>
+      <h1>Invoices, tax math, and reconciliation with proof.</h1>
+      <p class="lead">Every upload shows exact row counts, checks subtotal + tax vs. total, saves a SHA-256 audit trail, and finishes with a downloadable report.</p>
+      <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+        <button class="primary" onclick="showView('workspace')">Enter Workspace</button>
+        <button onclick="loadDemoAndOpen()">Load Sample Data</button>
+      </div>
+    </section>
+    <section class="slide">
+      <div class="kicker">Slide 02 • Column Mapping &amp; Math</div>
+      <h2>No more blank blocks on messy exports.</h2>
+      <p class="lead">Header aliases map automatically, arithmetic mismatches are flagged before saving, and unconfigured OCR returns an honest 501 instead of silent failure.</p>
+    </section>
+    <section class="slide">
+      <div class="kicker">Slide 03 • Closed-Loop Done Screen</div>
+      <h2>Know when work is finished.</h2>
+      <p class="lead">See matched vs. unmatched bills, money gap, file hash history, and export <code>autoca_reconciliation_report.csv</code> in one click.</p>
+      <div style="margin-top:18px;">
+        <button class="primary" onclick="showView('workspace')">Start Reconciling</button>
+      </div>
+    </section>
+  </main>
+
+  <section id="workspaceView" class="workspace">
+    <div class="grid-3">
+      <div class="card"><div class="metric-label">Total Invoices</div><div id="mInvoices" class="metric-val">₹0.00</div></div>
+      <div class="card"><div class="metric-label">Payments Matched</div><div id="mMatched" class="metric-val">0</div></div>
+      <div class="card"><div class="metric-label">Money Gap / Review</div><div id="mGap" class="metric-val">₹0.00</div></div>
+    </div>
+
+    <div class="dropzone">
+      <div style="font-weight:700; font-size:16px;">Upload spreadsheet or text PDF</div>
+      <div style="color:var(--muted); font-size:13px; margin:6px 0 14px;">Supports .csv, .xlsx, .pdf • Preview before saving</div>
+      <input id="fileInput" type="file" accept=".csv,.xlsx,.xlsm,.pdf,.txt" hidden />
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="primary" onclick="document.getElementById('fileInput').click()">Browse files</button>
+        <button onclick="checkOcrGuard()">Test OCR Guard (501)</button>
+        <button onclick="exportReport()">Export Report CSV</button>
+      </div>
+    </div>
+
+    <div id="statusBar" class="status-bar">
+      <span id="statusText">State: Idle — waiting for file or demo data.</span>
+      <span id="statusPill" class="pill warn">READY</span>
+    </div>
+
+    <div id="previewCard" class="card" style="display:none; margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <strong id="previewTitle">Preview</strong>
+          <div id="previewMeta" style="color:var(--muted); font-size:12px;"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <select id="recordType" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
+            <option value="invoices">Save as Invoices</option>
+            <option value="payments">Save as Payments</option>
+          </select>
+          <button class="primary" onclick="savePreview()">Confirm &amp; Save</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Invoice</th><th>Vendor</th><th>Date</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Math</th></tr></thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <strong>File Audit History (SHA-256)</strong>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>File</th><th>Type</th><th>Rows</th><th>Hash</th><th>Saved</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom-nav">
+    <button class="ghost" onclick="showView('slides')">Slides</button>
+    <button class="ghost" onclick="showView('workspace')">Dashboard</button>
+    <button class="ghost" onclick="document.getElementById('fileInput').click()">Upload</button>
+  </div>
+
+  <div id="doneModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="kicker">Reconciliation Complete</div>
+      <h2 id="doneTitle" style="margin-top:6px;">Saved</h2>
+      <p id="doneSummary" class="lead" style="font-size:14px;"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
+        <button class="btn" onclick="exportReport()">Download CSV Report</button>
+        <button class="primary" onclick="closeDoneModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentParse = null;
+    let authMode = "login";
+    const tokenKey = "autoca_access_token";
+    const savedToken = () => localStorage.getItem(tokenKey);
+
+    async function apiFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (savedToken()) headers.set("Authorization", `Bearer ${savedToken()}`);
+      return fetch(url, { ...options, headers });
+    }
+
+    function showAuth(mode = "login") {
+      authMode = mode;
+      document.getElementById("authScreen").style.display = "grid";
+      document.getElementById("authTitle").textContent = mode === "register" ? "Create your account" : "Log in to AutoCA";
+      document.getElementById("authSubmit").textContent = mode === "register" ? "Create account" : "Log in";
+      document.getElementById("authName").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authName").required = mode === "register";
+      document.getElementById("authSwitch").textContent = mode === "register" ? "Already have an account? Log in" : "Need an account? Sign up";
+      document.getElementById("authError").textContent = "";
+    }
+
+    function toggleAuthMode() { showAuth(authMode === "login" ? "register" : "login"); }
+
+    function showSignedIn(user) {
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("accountBar").style.display = "flex";
+      document.getElementById("accountName").textContent = user.name || user.email;
+      document.getElementById("headerLogin").style.display = "none";
+      document.getElementById("headerRegister").style.display = "none";
+    }
+
+    function logout() {
+      localStorage.removeItem(tokenKey);
+      document.getElementById("accountBar").style.display = "none";
+      document.getElementById("headerLogin").style.display = "";
+      document.getElementById("headerRegister").style.display = "";
+      showView("slides");
+      showAuth("login");
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const body = {
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPassword").value,
+      };
+      if (authMode === "register") {
+        body.name = document.getElementById("authName").value.trim();
+        body.role = "user";
+      }
+      const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("authError").textContent = data.detail || "Could not sign in.";
+        return;
+      }
+      if (authMode === "register") {
+        showAuth("login");
+        document.getElementById("authEmail").value = body.email;
+        document.getElementById("authMessage").textContent = "Account created. Log in to open your private workspace.";
+        return;
+      }
+      localStorage.setItem(tokenKey, data.access_token);
+      showSignedIn(data.user);
+      showView("workspace");
+    });
+
+    async function exportReport() {
+      const res = await apiFetch("/api/report.csv");
+      if (!res.ok) {
+        setStatus("Could not download report. Please log in again.", "ERROR", "err");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "autoca-report.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function setStatus(text, pillText, pillClass) {
+      document.getElementById("statusText").textContent = text;
+      const pill = document.getElementById("statusPill");
+      pill.textContent = pillText;
+      pill.className = `pill ${pillClass}`;
+    }
+
+    function showView(view) {
+      const isWorkspace = view === "workspace";
+      document.getElementById("slidesView").style.display = isWorkspace ? "none" : "block";
+      document.getElementById("workspaceView").classList.toggle("active", isWorkspace);
+      if (isWorkspace) refreshState();
+    }
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      setStatus(`File picked: ${file.name} (${(file.size / 1024).toFixed(1)} KB) → Uploading...`, "UPLOADING", "warn");
+
+      const fd = new FormData();
+      fd.append("file", file);
+
+      const res = await apiFetch("/api/parse", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(`Error (${res.status}): ${data.detail || "Parse failed"}`, "ERROR", "err");
+        return;
+      }
+
+      currentParse = data;
+      setStatus(`Parsed ${data.filename}: ${data.row_count} rows mapped. Review before saving.`, "PREVIEW", "ok");
+      renderPreview(data);
+    });
+
+    function renderPreview(data) {
+      document.getElementById("previewCard").style.display = "block";
+      document.getElementById("previewTitle").textContent = `Preview: ${data.filename}`;
+      document.getElementById("previewMeta").textContent =
+        `SHA-256: ${data.sha256.slice(0, 16)}… • Unmapped columns: ${(data.unmapped_columns || []).join(", ") || "none"}`;
+
+      const tbody = document.getElementById("previewBody");
+      tbody.innerHTML = data.rows.map(r => `
+        <tr>
+          <td>${r.invoice_no}</td>
+          <td>${r.vendor}</td>
+          <td>${r.date}</td>
+          <td>₹${Number(r.subtotal).toFixed(2)}</td>
+          <td>₹${Number(r.tax).toFixed(2)}</td>
+          <td>₹${Number(r.total).toFixed(2)}</td>
+          <td><span class="pill ${r.math_flag === "OK" ? "ok" : "warn"}">${r.math_flag}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    async function savePreview() {
+      if (!currentParse) return;
+      const recordType = document.getElementById("recordType").value;
+      const res = await apiFetch("/api/records/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          record_type: recordType,
+          records: currentParse.rows,
+          file_meta: { filename: currentParse.filename, sha256: currentParse.sha256 },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(`Save failed: ${data.detail || "Unknown error"}`, "ERROR", "err");
+        return;
+      }
+      setStatus(`Done: ${data.saved} rows saved to ${recordType}.`, "DONE", "ok");
+      currentParse = null;
+      document.getElementById("previewCard").style.display = "none";
+      applyReconciliation(data.state ? data.state.reconciliation : data.reconciliation);
+      openDoneModal(data.state ? data.state.reconciliation : data.reconciliation);
+      refreshState();
+    }
+
+    async function loadDemo() {
+      setStatus("Loading demo dataset...", "LOADING", "warn");
+      const res = await apiFetch("/api/demo/load", { method: "POST" });
+      const data = await res.json();
+      applyReconciliation(data.reconciliation);
+      setStatus("Demo loaded: 3 invoices, 2 payments, 1 mismatch flagged.", "DONE", "ok");
+      refreshState();
+    }
+
+    async function loadDemoAndOpen() {
+      await loadDemo();
+      showView("workspace");
+    }
+
+    async function checkOcrGuard() {
+      const res = await apiFetch("/api/extract", { method: "POST" });
+      const data = await res.json();
+      setStatus(`OCR Guard (${res.status}): ${data.error || data.message}`, "501 GUARD", "warn");
+    }
+
+    function applyReconciliation(r) {
+      if (!r) return;
+      document.getElementById("mInvoices").textContent = `₹${Number(r.total_invoices_amount || 0).toFixed(2)}`;
+      document.getElementById("mMatched").textContent = String(r.matched_count || 0);
+      document.getElementById("mGap").textContent = `₹${Number(r.money_gap || 0).toFixed(2)} (${r.needs_review_count || 0} rev)`;
+    }
+
+    function openDoneModal(r) {
+      if (!r) return;
+      document.getElementById("doneTitle").textContent = "Reconciliation Updated";
+      document.getElementById("doneSummary").textContent =
+        `Matched: ${r.matched_count || 0} • Unmatched invoices: ${r.unmatched_count || 0} • Money gap: ₹${Number(r.money_gap || 0).toFixed(2)} • Needs review: ${r.needs_review_count || 0}`;
+      document.getElementById("doneModal").classList.add("open");
+    }
+
+    function closeDoneModal() {
+      document.getElementById("doneModal").classList.remove("open");
+    }
+
+    async function refreshState() {
+      const res = await apiFetch("/api/state");
+      if (res.status === 401) { logout(); return; }
+      if (!res.ok) return;
+      const data = await res.json();
+      applyReconciliation(data.reconciliation);
+      const hb = document.getElementById("historyBody");
+      hb.innerHTML = (data.history || []).map(h => `
+        <tr>
+          <td>${h.filename}</td>
+          <td>${h.record_type}</td>
+          <td>${h.rows_saved}</td>
+          <td><code>${String(h.sha256).slice(0, 12)}</code></td>
+          <td>${String(h.saved_at).slice(0, 19).replace("T", " ")}</td>
+        </tr>
+      `).join("") || '<tr><td colspan="5" style="color:var(--muted);">No files saved yet.</td></tr>';
+    }
+
+    if (savedToken()) {
+      apiFetch("/api/state").then(async res => {
+        if (!res.ok) { logout(); return; }
+        const data = await res.json();
+        showSignedIn({ name: "My account" });
+        applyReconciliation(data.reconciliation);
+        showView("workspace");
+      }).catch(() => logout());
+    } else {
+      showAuth("login");
+    }
+  </script>
+</body>
+</html>
