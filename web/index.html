@@ -2,310 +2,402 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>AutoCA</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AutoCA — Financial Reconciliation Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root{--bg:#040d1d;--card:#0a1a33;--line:#17355e;--text:#f2f7ff;--muted:#8aa4c8;--blue:#2b8cff;--cyan:#29d3ff;--purple:#8c5cff;--green:#18d47f;--red:#ff5d73}
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#164684 0%,#071730 48%,var(--bg) 100%);color:var(--text);padding-bottom:88px}
-    .wrap{max-width:780px;margin:0 auto;padding:18px 16px}
-    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
-    .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
-    .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#39a4ff,#0066ff);display:grid;place-items:center;color:#041226;font-weight:900}
-    .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .pill{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#0d2242;color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
-    .pill.primary{background:linear-gradient(90deg,#2b8cff,#1668e3);border:0}
-    h1{margin:0;font-size:26px;font-weight:800}
-    .sub{color:var(--muted);font-size:13px;margin:4px 0 16px}
-    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-    .kpi,.box{background:linear-gradient(180deg,rgba(14,35,68,.94),rgba(7,18,36,.97));border:1px solid var(--line);border-radius:16px;padding:14px}
-    .kpi{text-align:center}
-    .k-lbl{font-size:11px;color:var(--muted)}.k-val{font-size:18px;font-weight:800;margin-top:6px}
-    .g{color:var(--green)}.r{color:var(--red)}.b{color:var(--cyan)}
-    .row-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-    .row-hd h2{margin:0;font-size:16px;font-weight:700}
-    select,input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#07162c;color:var(--text);margin-top:8px}
-    select{width:auto;margin-top:0;padding:6px 10px;font-size:12px}
-    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-    .btn{margin-top:10px;padding:10px 14px;border:0;border-radius:11px;background:linear-gradient(90deg,#2b8cff,#1668e3);color:#fff;font-weight:700;cursor:pointer}
-    .btn.sec{background:#12294b;border:1px solid var(--line)}
-    .btn.danger{background:#5a1d2b;border:1px solid #9c2f47}
-    .btn:disabled{opacity:.6;cursor:not-allowed}
-    .tx{display:flex;justify-content:space-between;align-items:center;background:#0a1c38;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;gap:10px}
-    .muted{color:var(--muted);font-size:12px}
-    .msg{margin-top:10px;font-size:13px;color:var(--cyan);min-height:18px}
-    .nav{position:fixed;left:0;right:0;bottom:0;background:#051022;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0;z-index:20}
-    .nav button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:4px}
-    .nav button.active{color:var(--blue);font-weight:700}
-    .tab{display:none}.tab.active{display:block}
-    .auth-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-    .auth-bar button{padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:#0a1c38;color:var(--text);cursor:pointer}
-    .auth-bar button.active{background:#2b8cff;border:0}
-    pre{white-space:pre-wrap;background:#061327;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:12px;max-height:220px;overflow:auto}
+    :root {
+      --bg: #070F1F;
+      --surface: rgba(18, 36, 61, 0.78);
+      --surface-solid: #12243D;
+      --border: rgba(154, 174, 201, 0.22);
+      --primary: #2878FF;
+      --cyan: #27D5F5;
+      --text: #F3F7FF;
+      --muted: #9AAEC9;
+      --ok: #22C55E;
+      --warn: #F59E0B;
+      --err: #EF4444;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      scroll-behavior: smooth;
+    }
+
+    .glow {
+      position: fixed;
+      inset: -20% 0 auto 0;
+      height: 460px;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 20%, rgba(40,120,255,0.24), rgba(39,213,245,0.08) 45%, transparent 72%);
+      z-index: 0;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(12px + var(--safe-top)) 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(7, 15, 31, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+    .mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: #0B192E; border: 1px solid var(--border); color: #fff; font-weight: 700;
+    }
+
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-solid);
+      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    button:active, .btn:active { transform: scale(0.97); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.ghost { background: transparent; }
+
+    /* Portfolio-style scroll slides for intro */
+    .slides {
+      position: relative; z-index: 1;
+      height: calc(100dvh - 64px);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+    }
+    .slide {
+      min-height: calc(100dvh - 64px);
+      scroll-snap-align: start;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 36px 20px;
+      max-width: 980px; margin: 0 auto;
+    }
+    .kicker { color: var(--cyan); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    h1 { font-size: clamp(32px, 6vw, 56px); margin: 10px 0 14px; line-height: 1.08; letter-spacing: -0.03em; }
+    h2 { font-size: clamp(22px, 3.6vw, 32px); margin: 0 0 10px; letter-spacing: -0.02em; }
+    p.lead { color: var(--muted); font-size: 16px; max-width: 62ch; line-height: 1.6; }
+
+    /* Workspace */
+    .workspace {
+      display: none;
+      position: relative; z-index: 1;
+      max-width: 1120px; margin: 0 auto;
+      padding: 20px 16px calc(92px + var(--safe-bottom));
+    }
+    .workspace.active { display: block; animation: fadeIn 220ms ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; backdrop-filter: blur(12px);
+    }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+
+    .dropzone {
+      margin-top: 14px;
+      border: 1.5px dashed rgba(39, 213, 245, 0.45);
+      border-radius: 16px; padding: 24px; text-align: center;
+      background: rgba(18, 36, 61, 0.45);
+    }
+    .status-bar {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(18, 36, 61, 0.9); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px;
+    }
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill.ok { background: rgba(34,197,94,0.16); color: var(--ok); }
+    .pill.warn { background: rgba(245,158,11,0.16); color: var(--warn); }
+    .pill.err { background: rgba(239,68,68,0.16); color: var(--err); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 7, 16, 0.72);
+      display: none; place-items: center; z-index: 40; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(560px, 100%); background: var(--surface-solid); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      display: none; justify-content: space-around;
+      padding: 8px 10px calc(8px + var(--safe-bottom));
+      background: rgba(7, 15, 31, 0.92); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 760px) {
+      .workspace.active ~ .bottom-nav { display: flex; }
+      header nav .desktop-only { display: none; }
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="brand"><div class="logo">AC</div>AutoCA</div>
-    <div class="top-actions">
-      <a class="pill primary" href="/download/autoca.apk">Download APK</a>
-      <button class="pill" id="authBtn" onclick="openTab('profile')">Sign In</button>
+  <div class="glow"></div>
+
+  <header>
+    <div class="brand">
+      <div class="mark">AC</div>
+      <span>AutoCA</span>
+    </div>
+    <nav>
+      <button class="ghost desktop-only" onclick="showView('slides')">Overview</button>
+      <button class="ghost desktop-only" onclick="showView('workspace')">Workspace</button>
+      <button class="ghost" onclick="loadDemo()">Try Demo</button>
+      <a class="btn" href="/download/autoca.apk">APK</a>
+      <button class="primary" onclick="showView('workspace')">Open App</button>
+    </nav>
+  </header>
+
+  <main id="slidesView" class="slides">
+    <section class="slide">
+      <div class="kicker">Slide 01 • Financial Workspace</div>
+      <h1>Invoices, tax math, and reconciliation with proof.</h1>
+      <p class="lead">Every upload shows exact row counts, checks subtotal + tax vs. total, saves a SHA-256 audit trail, and finishes with a downloadable report.</p>
+      <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+        <button class="primary" onclick="showView('workspace')">Enter Workspace</button>
+        <button onclick="loadDemoAndOpen()">Load Sample Data</button>
+      </div>
+    </section>
+    <section class="slide">
+      <div class="kicker">Slide 02 • Column Mapping & Math</div>
+      <h2>No more blank blocks on messy exports.</h2>
+      <p class="lead">Header aliases map automatically, arithmetic mismatches are flagged before saving, and unconfigured OCR returns an honest 501 instead of silent failure.</p>
+    </section>
+    <section class="slide">
+      <div class="kicker">Slide 03 • Closed-Loop Done Screen</div>
+      <h2>Know when work is finished.</h2>
+      <p class="lead">See matched vs. unmatched bills, money gap, file hash history, and export <code>autoca_reconciliation_report.csv</code> in one click.</p>
+      <div style="margin-top:18px;">
+        <button class="primary" onclick="showView('workspace')">Start Reconciling</button>
+      </div>
+    </section>
+  </main>
+
+  <section id="workspaceView" class="workspace">
+    <div class="grid-3">
+      <div class="card"><div class="metric-label">Total Invoices</div><div id="mInvoices" class="metric-val">₹0.00</div></div>
+      <div class="card"><div class="metric-label">Payments Matched</div><div id="mMatched" class="metric-val">0</div></div>
+      <div class="card"><div class="metric-label">Money Gap / Review</div><div id="mGap" class="metric-val">₹0.00</div></div>
+    </div>
+
+    <div class="dropzone">
+      <div style="font-weight:700; font-size:16px;">Upload spreadsheet or text PDF</div>
+      <div style="color:var(--muted); font-size:13px; margin:6px 0 14px;">Supports .csv, .xlsx, .pdf • Preview before saving</div>
+      <input id="fileInput" type="file" accept=".csv,.xlsx,.xlsm,.pdf,.txt" hidden />
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="primary" onclick="document.getElementById('fileInput').click()">Browse files</button>
+        <button onclick="checkOcrGuard()">Test OCR Guard (501)</button>
+        <a class="btn" href="/api/report.csv">Export Report CSV</a>
+      </div>
+    </div>
+
+    <div id="statusBar" class="status-bar">
+      <span id="statusText">State: Idle — waiting for file or demo data.</span>
+      <span id="statusPill" class="pill warn">READY</span>
+    </div>
+
+    <div id="previewCard" class="card" style="display:none; margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <strong id="previewTitle">Preview</strong>
+          <div id="previewMeta" style="color:var(--muted); font-size:12px;"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <select id="recordType" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
+            <option value="invoices">Save as Invoices</option>
+            <option value="payments">Save as Payments</option>
+          </select>
+          <button class="primary" onclick="savePreview()">Confirm & Save</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Invoice</th><th>Vendor</th><th>Date</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Math</th></tr></thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <strong>File Audit History (SHA-256)</strong>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>File</th><th>Type</th><th>Rows</th><th>Hash</th><th>Saved</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom-nav">
+    <button class="ghost" onclick="showView('slides')">Slides</button>
+    <button class="ghost" onclick="showView('workspace')">Dashboard</button>
+    <button class="ghost" onclick="document.getElementById('fileInput').click()">Upload</button>
+  </div>
+
+  <div id="doneModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="kicker">Reconciliation Complete</div>
+      <h2 id="doneTitle" style="margin-top:6px;">Saved</h2>
+      <p id="doneSummary" class="lead" style="font-size:14px;"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;">
+        <a class="btn" href="/api/report.csv">Download CSV Report</a>
+        <button class="primary" onclick="closeDoneModal()">Done</button>
+      </div>
     </div>
   </div>
 
-  <div id="authGate" class="box" style="margin-bottom:14px">
-    <div class="auth-bar">
-      <button id="mLogin" class="active" onclick="setAuthMode('login')">Login</button>
-      <button id="mReg" onclick="setAuthMode('register')">Create Account</button>
-    </div>
-    <div class="grid2">
-      <input id="authUser" placeholder="Username (3-30 a-z, 0-9, _)" />
-      <input id="authPass" type="password" placeholder="Password (8+ chars)" />
-    </div>
-    <button class="btn" onclick="submitAuth()">Continue</button>
-    <div class="msg" id="authMsg"></div>
-  </div>
+  <script>
+    let currentParse = null;
 
-  <section id="tab-home" class="tab active">
-    <h1 id="greeting">Good evening 👋</h1>
-    <div class="sub">Review-only reconciliation — verify all OCR &amp; draft exports before filing.</div>
-    <div class="kpis">
-      <div class="kpi"><div class="k-lbl">Invoices Total</div><div class="k-val g" id="kpiInv">₹0.00</div></div>
-      <div class="kpi"><div class="k-lbl">Payments Total</div><div class="k-val r" id="kpiPay">₹0.00</div></div>
-      <div class="kpi"><div class="k-lbl">Review Needed</div><div class="k-val b" id="kpiRev">0</div></div>
-    </div>
-    <div class="box" style="margin-bottom:14px">
-      <div class="row-hd"><h2>Invoices vs Payments</h2><select id="range" onchange="renderAll()"><option>All Records</option><option>This Month</option></select></div>
-      <canvas id="trendChart" height="150"></canvas>
-    </div>
-    <div class="row-hd"><h2>Recent Invoices</h2><button class="pill" onclick="openTab('tx')">+ Add / Upload</button></div>
-    <div id="txList"><div class="muted">Sign in to view your records.</div></div>
-  </section>
-
-  <section id="tab-tx" class="tab">
-    <div class="grid2">
-      <div class="box">
-        <h2>Bulk Upload (CSV / XLSX)</h2>
-        <select id="upKind" style="margin-top:8px">
-          <option value="invoices">Invoices</option>
-          <option value="payments">Payments</option>
-          <option value="ledger">Ledger</option>
-        </select>
-        <input id="upFile" type="file" accept=".csv,.xlsx" />
-        <button class="btn" onclick="uploadSheet()">Upload Spreadsheet</button>
-        <div class="msg" id="upMsg"></div>
-      </div>
-      <div class="box">
-        <h2>Invoice OCR (PDF / PNG / JPG)</h2>
-        <input id="ocrFile" type="file" accept=".pdf,.png,.jpg,.jpeg" />
-        <button class="btn" id="ocrBtn" onclick="runOcr()">Extract Fields</button>
-        <input id="invNo" placeholder="Invoice No" />
-        <input id="invGstin" placeholder="Supplier GSTIN" />
-        <input id="invDate" placeholder="Date (YYYY-MM-DD)" />
-        <input id="invAmt" type="number" step="0.01" placeholder="Total Amount" />
-        <button class="btn sec" onclick="saveInvoice()">Save Reviewed Invoice</button>
-        <div id="nextStepBar" class="top-actions" style="display:none;margin-top:10px">
-          <button class="pill primary" onclick="openTab('home')">View in Home</button>
-          <button class="pill" onclick="openTab('reports')">Open Reports</button>
-        </div>
-        <div class="msg" id="ocrMsg"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="tab-reports" class="tab">
-    <div class="box" style="margin-bottom:12px">
-      <div class="row-hd">
-        <h2>Reconciliation &amp; Draft Export</h2>
-        <div class="top-actions">
-          <a class="pill primary" href="/api/draft.csv">Export Draft CSV</a>
-          <button class="pill" onclick="loadData()">Refresh</button>
-        </div>
-      </div>
-      <div id="reconBox" class="muted">No data loaded.</div>
-    </div>
-    <div class="box">
-      <h2>Compliance &amp; Audit</h2>
-      <pre id="auditBox">No events yet.</pre>
-    </div>
-  </section>
-
-  <section id="tab-profile" class="tab">
-    <div class="box">
-      <h2>Workspace &amp; Downloads</h2>
-      <div class="sub" id="whoText">Not signed in</div>
-      <div class="top-actions" style="flex-wrap:wrap">
-        <a class="pill primary" href="/download/autoca.apk">Download autoca.apk</a>
-        <a class="pill" href="https://github.com/abhijit11-prog/autoca-live/tree/main/downloads" target="_blank" rel="noopener">GitHub APK Folder</a>
-        <button class="pill" onclick="logout()">Logout</button>
-      </div>
-      <hr style="border-color:var(--line);margin:16px 0" />
-      <input id="clearConfirm" placeholder='Type "DELETE MY DATA" to wipe imported records' />
-      <button class="btn danger" onclick="clearData()">Delete All Records</button>
-      <div class="msg" id="profMsg"></div>
-    </div>
-  </section>
-</div>
-
-<nav class="nav">
-  <button class="active" onclick="openTab('home',this)">Home</button>
-  <button onclick="openTab('tx',this)">Upload / Entry</button>
-  <button onclick="openTab('reports',this)">Reports</button>
-  <button onclick="openTab('profile',this)">Profile</button>
-</nav>
-
-<script>
-let authMode = 'login', state = {invoices:[], payments:[], ledger:[], reconciliation:{stats:{}}, checks:[]};
-const chart = new Chart(document.getElementById('trendChart'), {
-  type:'line',
-  data:{labels:['Invoices','Payments','Matched','Review'],datasets:[{label:'Count / Amount',data:[0,0,0,0],borderColor:'#2b8cff',tension:.35}]},
-  options:{plugins:{legend:{labels:{color:'#dceaff'}}},scales:{x:{ticks:{color:'#8aa4c8'}},y:{ticks:{color:'#8aa4c8'}}}}
-});
-
-function setGreeting(){
-  const hr = new Date().getHours();
-  const word = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-  document.getElementById('greeting').textContent = `${word} 👋`;
-}
-function openTab(id, btn){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('tab-'+id).classList.add('active');
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-}
-function setAuthMode(m){
-  authMode = m;
-  document.getElementById('mLogin').classList.toggle('active', m==='login');
-  document.getElementById('mReg').classList.toggle('active', m==='register');
-}
-async function submitAuth(){
-  const username = document.getElementById('authUser').value.trim();
-  const password = document.getElementById('authPass').value;
-  const r = await fetch(authMode==='login' ? '/api/login' : '/api/register', {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username,password})
-  });
-  const d = await r.json().catch(()=>({}));
-  document.getElementById('authMsg').textContent = d.error || `Signed in as ${d.username}`;
-  if(r.ok) await checkMe();
-}
-async function logout(){
-  await fetch('/api/logout',{method:'POST'});
-  await checkMe();
-}
-async function checkMe(){
-  const r = await fetch('/api/me');
-  const d = await r.json().catch(()=>({logged_in:false}));
-  document.getElementById('authGate').style.display = d.logged_in ? 'none' : 'block';
-  document.getElementById('authBtn').textContent = d.logged_in ? 'Account' : 'Sign In';
-  document.getElementById('whoText').textContent = d.logged_in ? 'Session active' : 'Not signed in';
-  if(d.logged_in) await loadData();
-}
-async function loadData(){
-  const r = await fetch('/api/data');
-  if(!r.ok){
-    document.getElementById('txList').innerHTML = `<div class="muted">Could not load records (HTTP ${r.status}).</div>`;
-    return;
-  }
-  state = await r.json();
-  renderAll();
-  const ar = await fetch('/api/audit');
-  if(ar.ok){
-    const ad = await ar.json();
-    document.getElementById('auditBox').textContent = JSON.stringify({checks:state.checks, events:(ad.events||[]).slice(0,15)}, null, 2);
-  }
-}
-function sumAmt(arr){ return arr.reduce((a,x)=>a+(Number(x.amount)||0),0); }
-function renderAll(){
-  const invSum = sumAmt(state.invoices||[]), paySum = sumAmt(state.payments||[]);
-  const stats = (state.reconciliation && state.reconciliation.stats) || {};
-  document.getElementById('kpiInv').textContent = '₹' + invSum.toLocaleString('en-IN',{minimumFractionDigits:2});
-  document.getElementById('kpiPay').textContent = '₹' + paySum.toLocaleString('en-IN',{minimumFractionDigits:2});
-  document.getElementById('kpiRev').textContent = stats.review ?? 0;
-  chart.data.datasets[0].data = [state.invoices.length, state.payments.length, stats.matched||0, stats.review||0];
-  chart.update();
-  const list = document.getElementById('txList');
-  const rows = (state.invoices||[]).slice(-8).reverse();
-  list.innerHTML = rows.length ? rows.map(x=>`<div class="tx"><div><strong>${x.invoice_no}</strong><div class="muted">${x.date||'No date'} • ${x.gstin||'No GSTIN'}</div></div><div class="g">₹${Number(x.amount).toLocaleString('en-IN')}</div></div>`).join('') : '<div class="muted">No invoices yet.</div>';
-  document.getElementById('reconBox').innerHTML = `<pre>${JSON.stringify(state.reconciliation, null, 2)}</pre>`;
-}
-async function uploadSheet(){
-  const file = document.getElementById('upFile').files[0];
-  const msg = document.getElementById('upMsg');
-  if(!file){ msg.textContent = 'Choose a CSV or XLSX file first.'; return; }
-  const fd = new FormData();
-  fd.append('kind', document.getElementById('upKind').value);
-  fd.append('file', file);
-  const r = await fetch('/api/upload',{method:'POST',body:fd});
-  const d = await r.json().catch(()=>({}));
-  msg.textContent = d.error || `Added ${d.added} rows (${(d.warnings||[]).length} warnings)`;
-  if(r.ok) await loadData();
-}
-async function runOcr(){
-  const file = document.getElementById('ocrFile').files[0];
-  const btn = document.getElementById('ocrBtn');
-  const msg = document.getElementById('ocrMsg');
-  if(!file){ msg.textContent = 'Select a PDF, PNG, or JPG first.'; return; }
-  btn.disabled = true;
-  msg.textContent = 'Extracting invoice fields...';
-  try{
-    const fd = new FormData();
-    fd.append('file', file);
-    const r = await fetch('/api/extract',{method:'POST',body:fd});
-    const text = await r.text();
-    let d = {};
-    try{ d = JSON.parse(text); }catch(_){ d = {error: text || `HTTP ${r.status}`}; }
-    if(!r.ok){
-      msg.textContent = `OCR unavailable on server (${r.status}). Fill fields manually below and save.`;
-      return;
+    function setStatus(text, pillText, pillClass) {
+      document.getElementById("statusText").textContent = text;
+      const pill = document.getElementById("statusPill");
+      pill.textContent = pillText;
+      pill.className = `pill ${pillClass}`;
     }
-    msg.textContent = d.warning || 'Extracted — verify fields before saving.';
-    if(d.fields){
-      document.getElementById('invNo').value = d.fields.invoice_no || '';
-      document.getElementById('invGstin').value = d.fields.gstin || '';
-      document.getElementById('invDate').value = d.fields.date || '';
-      document.getElementById('invAmt').value = d.fields.amount || '';
+
+    function showView(view) {
+      const isWorkspace = view === "workspace";
+      document.getElementById("slidesView").style.display = isWorkspace ? "none" : "block";
+      document.getElementById("workspaceView").classList.toggle("active", isWorkspace);
+      if (isWorkspace) refreshState();
     }
-  }finally{
-    btn.disabled = false;
-  }
-}
-async function saveInvoice(){
-  const msg = document.getElementById('ocrMsg');
-  const body = {
-    invoice_no: document.getElementById('invNo').value.trim(),
-    gstin: document.getElementById('invGstin').value.trim(),
-    date: document.getElementById('invDate').value.trim(),
-    amount: document.getElementById('invAmt').value.trim(),
-  };
-  if(!body.invoice_no || !body.amount){
-    msg.textContent = 'Invoice No and Total Amount are required.';
-    return;
-  }
-  const r = await fetch('/api/invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d = await r.json().catch(()=>({}));
-  if(!r.ok){
-    msg.textContent = d.error || 'Could not save invoice. Check that you are signed in.';
-    return;
-  }
-  msg.textContent = `Saved ${body.invoice_no.toUpperCase()}. KPIs and Reports updated.`;
-  document.getElementById('nextStepBar').style.display = 'flex';
-  document.getElementById('invNo').value = '';
-  document.getElementById('invGstin').value = '';
-  document.getElementById('invDate').value = '';
-  document.getElementById('invAmt').value = '';
-  await loadData();
-}
-async function clearData(){
-  const confirm = document.getElementById('clearConfirm').value.trim();
-  const r = await fetch('/api/clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm})});
-  const d = await r.json().catch(()=>({}));
-  document.getElementById('profMsg').textContent = d.error || 'All records cleared';
-  if(r.ok) await loadData();
-}
-setGreeting();
-checkMe();
-</script>
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      setStatus(`File picked: ${file.name} (${(file.size / 1024).toFixed(1)} KB) → Uploading...`, "UPLOADING", "warn");
+
+      const fd = new FormData();
+      fd.append("file", file);
+
+      const res = await fetch("/api/parse", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(`Error (${res.status}): ${data.detail || "Parse failed"}`, "ERROR", "err");
+        return;
+      }
+
+      currentParse = data;
+      setStatus(`Parsed ${data.filename}: ${data.row_count} rows mapped. Review before saving.`, "PREVIEW", "ok");
+      renderPreview(data);
+    });
+
+    function renderPreview(data) {
+      document.getElementById("previewCard").style.display = "block";
+      document.getElementById("previewTitle").textContent = `Preview: ${data.filename}`;
+      document.getElementById("previewMeta").textContent =
+        `SHA-256: ${data.sha256.slice(0, 16)}… • Unmapped columns: ${data.unmapped_columns.join(", ") || "none"}`;
+
+      const tbody = document.getElementById("previewBody");
+      tbody.innerHTML = data.rows.map(r => `
+        <tr>
+          <td>${r.invoice_no}</td>
+          <td>${r.vendor}</td>
+          <td>${r.date}</td>
+          <td>₹${Number(r.subtotal).toFixed(2)}</td>
+          <td>₹${Number(r.tax).toFixed(2)}</td>
+          <td>₹${Number(r.total).toFixed(2)}</td>
+          <td><span class="pill ${r.math_flag === "OK" ? "ok" : "warn"}">${r.math_flag}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    async function savePreview() {
+      if (!currentParse) return;
+      const recordType = document.getElementById("recordType").value;
+      const res = await fetch("/api/records/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          record_type: recordType,
+          records: currentParse.rows,
+          file_meta: { filename: currentParse.filename, sha256: currentParse.sha256 },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(`Save failed: ${data.detail || "Unknown error"}`, "ERROR", "err");
+        return;
+      }
+      setStatus(`Done: ${data.saved} rows saved to ${recordType}.`, "DONE", "ok");
+      document.getElementById("previewCard").style.display = "none";
+      currentParse = null;
+      applyReconciliation(data.reconciliation);
+      openDoneModal(data.reconciliation);
+      refreshState();
+    }
+
+    async function loadDemo() {
+      setStatus("Loading demo dataset...", "LOADING", "warn");
+      const res = await fetch("/api/demo/load", { method: "POST" });
+      const data = await res.json();
+      applyReconciliation(data.reconciliation);
+      setStatus("Demo loaded: 3 invoices, 2 payments, 1 mismatch flagged.", "DONE", "ok");
+      refreshState();
+    }
+
+    async function loadDemoAndOpen() {
+      await loadDemo();
+      showView("workspace");
+    }
+
+    async function checkOcrGuard() {
+      const res = await fetch("/api/extract", { method: "POST" });
+      const data = await res.json();
+      setStatus(`OCR Guard (${res.status}): ${data.message}`, "501 GUARD", "warn");
+    }
+
+    function applyReconciliation(r) {
+      document.getElementById("mInvoices").textContent = `₹${Number(r.total_invoices_amount || 0).toFixed(2)}`;
+      document.getElementById("mMatched").textContent = String(r.matched_count || 0);
+      document.getElementById("mGap").textContent = `₹${Number(r.money_gap || 0).toFixed(2)} (${r.needs_review_count || 0} rev)`;
+    }
+
+    function openDoneModal(r) {
+      document.getElementById("doneTitle").textContent = "Reconciliation Updated";
+      document.getElementById("doneSummary").textContent =
+        `Matched: ${r.matched_count} • Unmatched invoices: ${r.unmatched_count} • Money gap: ₹${Number(r.money_gap).toFixed(2)} • Needs review: ${r.needs_review_count}`;
+      document.getElementById("doneModal").classList.add("open");
+    }
+    function closeDoneModal() { document.getElementById("doneModal").classList.remove("open"); }
+
+    async function refreshState() {
+      const res = await fetch("/api/state");
+      if (!res.ok) return;
+      const data = await res.json();
+      applyReconciliation(data.reconciliation);
+      const hb = document.getElementById("historyBody");
+      hb.innerHTML = (data.history || []).map(h => `
+        <tr>
+          <td>${h.filename}</td>
+          <td>${h.record_type}</td>
+          <td>${h.rows_saved}</td>
+          <td><code>${String(h.sha256).slice(0, 12)}</code></td>
+          <td>${String(h.saved_at).slice(0, 19).replace("T", " ")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No files saved yet.</td></tr>`;
+    }
+  </script>
 </body>
 </html>
