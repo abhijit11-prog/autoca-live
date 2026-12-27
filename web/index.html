@@ -575,6 +575,7 @@
           </div>
           <div style="display:flex; gap:8px;">
             <button class="sm primary" onclick="document.getElementById('fileInput').click()">Upload Ledger</button>
+            <button class="sm" onclick="exportReport()">Export CSV Report</button>
             <button class="sm" onclick="switchTab('records')">View Records</button>
           </div>
         </div>
@@ -790,8 +791,9 @@
         <div class="r-stat"><b id="rmMismatch" style="color:var(--warn);">0</b><span>Mismatched</span></div>
         <div class="r-stat"><b id="rmTotal">0</b><span>Total Rows</span></div>
       </div>
-      <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
-        <button class="primary" onclick="closeResultModal()">Got it</button>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+        <button id="rmExportBtn" class="primary" style="display:none;" onclick="exportReport(); closeResultModal();">Export CSV Report</button>
+        <button class="ghost" onclick="closeResultModal()">Got it</button>
       </div>
     </div>
   </div>
@@ -833,7 +835,7 @@
     }
 
     /* RESULT POPUP */
-    function showResultPopup({ type = "ok", title, message, matched = 0, mismatched = 0, total = 0, showStats = false }) {
+    function showResultPopup({ type = "ok", title, message, matched = 0, mismatched = 0, total = 0, showStats = false, showExport = false }) {
       const icon = document.getElementById("rmIcon");
       icon.className = `result-modal-icon ${type}`;
       icon.textContent = type === "ok" ? "✓" : type === "warn" ? "!" : "✕";
@@ -848,6 +850,7 @@
       } else {
         stats.style.display = "none";
       }
+      document.getElementById("rmExportBtn").style.display = showExport ? "inline-flex" : "none";
       document.getElementById("resultModal").classList.add("open");
     }
 
@@ -1146,7 +1149,8 @@
       showResultPopup({
         type: "ok",
         title: "Records Saved",
-        message: `Successfully saved ${data.saved} rows to ${recordType}.`,
+        message: `Successfully saved ${data.saved} rows to ${recordType}. Ready to export your final audit report.`,
+        showExport: true,
       });
       currentParse = null;
       document.getElementById("previewCard").style.display = "none";
@@ -1167,6 +1171,7 @@
         type: "ok",
         title: "Demo Loaded",
         message: "Loaded 3 sample invoices and 2 payments into your Personal Workspace.",
+        showExport: true,
       });
       refreshState();
     }
@@ -1184,14 +1189,45 @@
     }
 
     async function exportReport() {
-      const res = await apiFetch("/api/report.csv");
+      const q = bizQuery();
+      const res = await apiFetch(`/api/records${q ? "?" + q : ""}`);
       if (!res.ok) { toast("Export failed", "err"); return; }
-      const blob = await res.blob();
+      const rows = await res.json();
+      if (!rows.length) { toast("No records to export yet.", "warn"); return; }
+
+      const verified = rows.filter(r => r.math_flag === "OK").length;
+      const mismatched = rows.length - verified;
+      const overall = mismatched === 0 ? "DONE — ALL VERIFIED" : `ACTION NEEDED — ${mismatched} MISMATCHED`;
+
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        ["AUTOCA AUDIT CONCLUSION REPORT"],
+        ["Generated At", new Date().toISOString().slice(0, 19).replace("T", " ")],
+        ["Overall Status", overall],
+        ["Total Records", rows.length],
+        ["Verified (OK)", verified],
+        ["Needs Review (Mismatch)", mismatched],
+        [],
+        ["Type", "Invoice #", "Vendor", "Category", "Date", "Subtotal", "Tax", "Total", "Math Flag", "Conclusion"],
+      ];
+
+      for (const r of rows) {
+        const conclusion = r.math_flag === "OK" ? "DONE — VERIFIED" : "NOT DONE — CHECK MATH";
+        lines.push([
+          r.record_type, r.invoice_no, r.vendor, r.category, r.date,
+          r.subtotal, r.tax, r.total, r.math_flag, conclusion,
+        ]);
+      }
+
+      const csv = lines.map(row => row.map(esc).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = "autoca-report.csv"; a.click();
+      a.href = url;
+      a.download = `autoca-report-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
       URL.revokeObjectURL(url);
-      toast("Report downloaded.", "ok");
+      toast(`Exported: ${overall}`, mismatched === 0 ? "ok" : "warn");
     }
 
     /* RECORDS CRUD */
