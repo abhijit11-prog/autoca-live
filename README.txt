@@ -8,11 +8,19 @@ Folder layout after extraction:
 Install dependencies:
   python -m pip install easyocr pillow numpy pymupdf openpyxl
 
-Run from the extracted project folder:
+Render start command:
+  uvicorn autoca:app --host 0.0.0.0 --port $PORT
+
+Local run:
   python autoca.py
 
 Open in browser:
-  http://127.0.0.1:8765
+  http://127.0.0.1:8000
+
+Set DATABASE_URL in Render to the Neon PostgreSQL connection string. Include
+sslmode=require if it is not already present. The app initializes its tables
+when FastAPI starts and gives up on an unreachable PostgreSQL connection after
+10 seconds.
 
 Important:
 - EasyOCR may download model weights on first use. The first OCR run can take time.
