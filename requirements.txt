@@ -3,3 +3,6 @@ uvicorn
 python-multipart
 sqlalchemy
 psycopg[binary]
+alembic
+openpyxl
+reportlab
