@@ -47,6 +47,96 @@
       z-index: 0;
     }
 
+    /* Cinematic Cover Page */
+    .cover-page {
+      position: relative;
+      z-index: 55;
+      background: radial-gradient(circle at 50% 25%, #0c1f3d 0%, #050b16 62%);
+      min-height: 100vh;
+    }
+    .cover-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 56;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 28px;
+      background: rgba(5, 11, 22, 0.55);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .cover-hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      overflow: hidden;
+      padding: 90px 20px 60px;
+      text-align: center;
+    }
+    .cover-giant {
+      position: absolute;
+      font-size: clamp(82px, 20vw, 250px);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      color: rgba(255, 255, 255, 0.05);
+      user-select: none;
+      pointer-events: none;
+      white-space: nowrap;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .cover-float-card {
+      position: relative;
+      z-index: 2;
+      width: min(680px, 94vw);
+      background: rgba(12, 24, 46, 0.72);
+      border: 1px solid var(--cover-accent, rgba(39, 213, 245, 0.45));
+      border-radius: 24px;
+      padding: 36px 28px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 60px var(--cover-glow, rgba(39, 213, 245, 0.14));
+      animation: floatCard 6s ease-in-out infinite;
+      transition: border-color 300ms ease, box-shadow 300ms ease;
+    }
+    .cover-float-card h1 {
+      margin: 10px 0 12px;
+      font-size: clamp(28px, 5vw, 46px);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .cover-float-card p {
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 52ch;
+      line-height: 1.6;
+    }
+    .accent-dots {
+      position: fixed; bottom: 26px; left: 26px; z-index: 57;
+      display: flex; gap: 10px; align-items: center;
+      background: rgba(5,11,22,0.7); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 999px; backdrop-filter: blur(12px);
+    }
+    .a-dot {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25);
+      cursor: pointer; padding: 0; transition: transform 180ms ease;
+    }
+    .a-dot:hover { transform: scale(1.18); }
+    .cover-scroll-hint {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      z-index: 57; font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .cover-section {
+      min-height: 82vh;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px; align-items: center;
+      max-width: 1120px; margin: 0 auto; padding: 80px 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .cover-section h2 { font-size: clamp(26px, 4vw, 40px); margin: 8px 0 12px; letter-spacing: -0.02em; }
+    .cover-section p { color: var(--muted); font-size: 15px; line-height: 1.65; }
+    .cover-stat-box {
+      background: rgba(12, 24, 46, 0.7); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px;
+    }
+
     /* Header */
     header {
       position: sticky;
@@ -111,7 +201,7 @@
     /* Auth Screen */
     .auth-screen {
       position: fixed; inset: 0; z-index: 60;
-      display: grid; place-items: center; padding: 18px;
+      display: none; place-items: center; padding: 18px;
       background: radial-gradient(circle at 50% 20%, #0e1f3d, #050b16 65%);
     }
     .auth-card {
@@ -348,6 +438,64 @@
       <button class="ghost" id="btnLogout" onclick="logout()" style="display:none;">Log out</button>
     </div>
   </header>
+
+  <!-- CINEMATIC COVER PAGE -->
+  <section id="coverPage" class="cover-page">
+    <div class="cover-nav">
+      <div class="brand"><div class="mark">AC</div><span>AutoCA</span></div>
+      <div style="display:flex; gap:10px;">
+        <button class="ghost" onclick="openAuthFromCover('login')">Log in</button>
+        <button class="primary" onclick="openAuthFromCover('register')">Get Started</button>
+      </div>
+    </div>
+
+    <div class="cover-hero">
+      <div class="cover-giant">AUTOCA</div>
+      <div class="cover-float-card" id="coverCard">
+        <div class="kicker" id="coverKicker">Financial Reconciliation • Live v3.0</div>
+        <h1>Every invoice matched.<br/>Every rupee verified.</h1>
+        <p>Upload messy CSV ledgers, auto-verify subtotal + tax math, detect duplicates with SHA-256 hashing, and export audit-ready reports in seconds.</p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button class="primary" style="padding:12px 22px; font-size:14px;" onclick="openAuthFromCover('login')">Enter Workspace →</button>
+          <button style="padding:12px 20px; font-size:14px;" onclick="document.getElementById('coverSec2').scrollIntoView({behavior:'smooth'})">Explore Features ↓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-section" id="coverSec2">
+      <div>
+        <div class="kicker">01 • Precision Engine</div>
+        <h2>Zero silent errors in your books.</h2>
+        <p>Column aliases map automatically on upload. Subtotal, tax, and total are cross-checked row-by-row—flagging mismatches before a single record touches your database.</p>
+      </div>
+      <div class="cover-stat-box">
+        <div class="metric-label">Audit Check</div>
+        <div class="metric-val" style="color:var(--ok);">SHA-256 Verified</div>
+        <div class="metric-sub" style="margin-top:8px;">Every uploaded file is fingerprinted to stop duplicate entries automatically.</div>
+      </div>
+    </div>
+
+    <div class="cover-section">
+      <div class="cover-stat-box">
+        <div class="metric-label">Multi-Business Control</div>
+        <div class="metric-val" style="color:var(--cyan);">Personal + GSTIN</div>
+        <div class="metric-sub" style="margin-top:8px;">Switch workspaces in one click and track monthly budgets with 75% and 100% alerts.</div>
+      </div>
+      <div>
+        <div class="kicker">02 • Ready to Deploy</div>
+        <h2>Your personal finance command center.</h2>
+        <p>Built for speed with instant CSV exports, inline record editing, and a clean dark interface that works on both desktop and mobile.</p>
+        <button class="primary" style="margin-top:12px; padding:12px 22px;" onclick="openAuthFromCover('register')">Create Free Account →</button>
+      </div>
+    </div>
+
+    <div class="accent-dots" title="Switch accent glow">
+      <button class="a-dot" style="background:#27d5f5;" onclick="setCoverAccent('rgba(39,213,245,0.5)','rgba(39,213,245,0.16)','Cyan Mode')" aria-label="Cyan"></button>
+      <button class="a-dot" style="background:#22c55e;" onclick="setCoverAccent('rgba(34,197,94,0.5)','rgba(34,197,94,0.16)','Emerald Mode')" aria-label="Emerald"></button>
+      <button class="a-dot" style="background:#f59e0b;" onclick="setCoverAccent('rgba(245,158,11,0.5)','rgba(245,158,11,0.16)','Gold Mode')" aria-label="Gold"></button>
+    </div>
+    <div class="cover-scroll-hint">Scroll ↓</div>
+  </section>
 
   <!-- AUTH SCREEN -->
   <section id="authScreen" class="auth-screen">
@@ -645,6 +793,22 @@
       p.className = `pill ${pillClass}`;
     }
 
+    /* COVER PAGE */
+    function setCoverAccent(border, glow, label) {
+      const card = document.getElementById("coverCard");
+      if (!card) return;
+      card.style.setProperty("--cover-accent", border);
+      card.style.setProperty("--cover-glow", glow);
+      const k = document.getElementById("coverKicker");
+      if (k) k.textContent = `Financial Reconciliation • ${label}`;
+    }
+
+    function openAuthFromCover(mode) {
+      const cp = document.getElementById("coverPage");
+      if (cp) cp.style.display = "none";
+      showAuth(mode);
+    }
+
     /* LIVE FLOATING HERO & GREETING */
     let heroIdx = 0;
     let heroTimer = null;
@@ -699,6 +863,8 @@
     function toggleAuthMode() { showAuth(authMode === "login" ? "register" : "login"); }
 
     function enterApp(user) {
+      const cp = document.getElementById("coverPage");
+      if (cp) cp.style.display = "none";
       document.getElementById("authScreen").style.display = "none";
       document.getElementById("appShell").classList.add("active");
       document.getElementById("businessSelect").style.display = "";
@@ -721,7 +887,11 @@
       document.getElementById("btnDemoHeader").style.display = "none";
       document.getElementById("btnLogout").style.display = "none";
       document.getElementById("accountBadge").style.display = "none";
-      showAuth("login");
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appShell").classList.remove("active");
+      const cp = document.getElementById("coverPage");
+      if (cp) cp.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     document.getElementById("authForm").addEventListener("submit", async (e) => {
@@ -1119,7 +1289,9 @@
         enterApp(await res.json());
       }).catch(() => logout());
     } else {
-      showAuth("login");
+      document.getElementById("authScreen").style.display = "none";
+      const cp = document.getElementById("coverPage");
+      if (cp) cp.style.display = "block";
     }
   </script>
 </body>
