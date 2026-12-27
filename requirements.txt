@@ -1,1 +1,3 @@
-# stdlib only
+fastapi
+uvicorn
+python-multipart
